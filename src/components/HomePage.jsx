@@ -84,10 +84,11 @@ export default function HomePage({ session }) {
               BattleAssistant Web
             </div>
             <h1 className="mt-7 max-w-2xl text-balance font-serif text-5xl leading-[0.92] tracking-tight text-[#f8f1df] sm:text-6xl lg:text-7xl">
-              Muster your account on the web.
+           
+Build and manage your army.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-stone-200/86">
-              BattleAssistant now carries its Supabase account system onto the website, with the same login, confirmation, and password reset flow as the mobile app.
+             View your saved armies, units, and wargear, and manage your account.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -124,14 +125,7 @@ export default function HomePage({ session }) {
               ))}
             </div>
 
-            <div className="mt-8 rounded-[26px] border border-[#c5a25b]/22 bg-[linear-gradient(180deg,rgba(246,239,222,0.98),rgba(232,220,190,0.96))] p-5 shadow-[0_28px_70px_-40px_rgba(0,0,0,0.55)]">
-              <div className="text-xs font-semibold uppercase tracking-[0.24em] text-[#7f652e]">Live routes</div>
-              <div className="mt-3 grid gap-2 font-mono text-sm text-[#54472b] sm:grid-cols-3">
-                <div>/account/login</div>
-                <div>/account/reset-password</div>
-                <div>/account/confirmed</div>
-              </div>
-            </div>
+          
           </div>
 
           <div className="w-full max-w-2xl">

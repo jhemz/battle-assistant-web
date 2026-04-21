@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import appIcon from '../assets/appicon.png'
 import baseModelsHeaderImg from '../assets/base-models-header.png'
-
+import goldCorner from '../assets/band.png'
 const STAT_COLUMNS = [
   ['F', 'fight'],
   ['S', 'strength'],
@@ -62,7 +62,7 @@ export default function CharacterTable({ characters, imageUrls }) {
           <div className="relative text-center text-[#e2c27b]">
             <div className="text-3xl font-semibold uppercase tracking-[0.3em]">Base Models</div>
             <div className="mt-3 text-xs uppercase tracking-[0.28em] text-[#c9a761]">
-              Character cards recovered from your cloud backup
+              Character cards from your cloud backup
             </div>
           </div>
         </div>
@@ -101,12 +101,16 @@ export default function CharacterTable({ characters, imageUrls }) {
               className="relative overflow-hidden rounded-[18px] border border-[#8f7238]/70 bg-[radial-gradient(circle_at_20%_50%,rgba(18,58,40,0.34),transparent_30%),radial-gradient(circle_at_80%_50%,rgba(24,45,34,0.18),transparent_30%),linear-gradient(180deg,rgba(13,33,24,0.98),rgba(10,27,20,0.98))] p-4 shadow-[0_18px_46px_-30px_rgba(0,0,0,0.6)]"
             >
               <div className="absolute inset-0 rounded-[18px] ring-1 ring-[#d7bc7b]/18" />
-              <div className="absolute right-6 top-0 h-full w-24 opacity-18" style={{ backgroundImage: `url(${appIcon})`, backgroundPosition: 'center right', backgroundSize: 'cover', filter: 'sepia(1) saturate(0.6) brightness(0.28)' }} />
+           
               <div className="absolute left-0 top-0 h-full w-18 opacity-80">
                 <div className="absolute left-3 top-3 h-10 w-10 rounded-tl-[18px] border-l border-t border-[#c7a55f]/60" />
                 <div className="absolute left-5 top-5 h-5 w-5 rounded-tl-[12px] border-l border-t border-[#c7a55f]/55" />
               </div>
-
+<img
+  src={goldCorner}
+  alt=""
+  className="pointer-events-none absolute left-0 top-0 w-[120px] opacity-90 select-none"
+/>
               <div className="relative md:hidden">
                 <div className="grid gap-4 md:grid-cols-[90px_minmax(0,1fr)]">
                   <div className="flex flex-col items-center justify-start">
