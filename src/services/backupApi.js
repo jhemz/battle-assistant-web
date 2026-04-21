@@ -78,3 +78,8 @@ export async function fetchBackupData() {
 
   return response.json()
 }
+
+export async function fetchCharacterImageList() {
+  const response = await sendBackupApi('backup/list?kind=images')
+  return response?.items ?? []
+}
