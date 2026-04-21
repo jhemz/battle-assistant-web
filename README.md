@@ -1,16 +1,55 @@
-# React + Vite
+# BattleAssistant Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+BattleAssistant Web is a Vite + React site for BattleAssistant account flows and authenticated cloud backup access.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Install dependencies and start the dev server:
 
-## React Compiler
+```bash
+npm install
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Environment variables
 
-## Expanding the ESLint configuration
+Create `.env.local` for local development. The frontend needs public Supabase values plus your backup API base URL:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+VITE_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+VITE_SUPABASE_EMAIL_CONFIRM_REDIRECT_URL=https://YOUR_DOMAIN/account/confirmed
+VITE_AWS_BACKUP_API_BASE_URL=https://YOUR_API_ID.execute-api.YOUR_REGION.amazonaws.com
+```
+
+Do not put AWS access keys in the frontend. Keep those on the server side of your backup API.
+
+## Netlify deployment
+
+This repo includes [netlify.toml](/Users/james/Projects/battle-assistant-web/netlify.toml) with:
+
+- build command: `npm run build`
+- publish directory: `dist`
+- SPA redirect: `/* -> /index.html`
+
+Set these environment variables in Netlify:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+- `VITE_SUPABASE_EMAIL_CONFIRM_REDIRECT_URL`
+- `VITE_AWS_BACKUP_API_BASE_URL`
+
+For production, the confirmation redirect should use your real Netlify site URL, for example:
+
+```bash
+VITE_SUPABASE_EMAIL_CONFIRM_REDIRECT_URL=https://your-site-name.netlify.app/account/confirmed
+```
+
+## Routes
+
+Important browser routes:
+
+- `/`
+- `/account/login`
+- `/account/reset-password`
+- `/account/confirmed`
