@@ -1,7 +1,15 @@
 import appIcon from '../../assets/appicon.png'
 import SiteNav from '../SiteNav'
 
-export default function AccountShell({ eyebrow, title, intro, icon, children, session }) {
+export default function AccountShell({
+  eyebrow,
+  title,
+  intro,
+  icon,
+  children,
+  session,
+  stacked = false,
+}) {
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,#07100c_0%,#0f1c15_26%,#16241b_100%)] text-stone-100">
       <SiteNav session={session} />
@@ -16,8 +24,14 @@ export default function AccountShell({ eyebrow, title, intro, icon, children, se
         <div className="absolute inset-0 bg-[linear-gradient(110deg,rgba(4,10,7,0.98)_0%,rgba(5,12,8,0.92)_46%,rgba(6,12,9,0.72)_100%)]" />
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#ead296] to-transparent opacity-70" />
 
-        <div className="relative mx-auto grid min-h-[calc(100vh-73px)] max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+        <div
+          className={
+            stacked
+              ? 'relative mx-auto max-w-6xl px-4 py-12 sm:px-6'
+              : 'relative mx-auto grid min-h-[calc(100vh-73px)] max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12'
+          }
+        >
+          <div className={stacked ? 'max-w-3xl' : 'lg:col-span-5'}>
             <div className="inline-flex items-center gap-2 rounded-full border border-[#c5a25b]/45 bg-[linear-gradient(180deg,rgba(18,31,23,0.92),rgba(9,17,13,0.92))] px-4 py-2 text-[11px] font-semibold tracking-[0.24em] text-[#ead296] shadow-[0_18px_44px_-28px_rgba(0,0,0,0.8)]">
               {icon}
               {eyebrow}
@@ -44,8 +58,14 @@ export default function AccountShell({ eyebrow, title, intro, icon, children, se
             </div>
           </div>
 
-          <div className="lg:col-span-7">
-            <div className="mx-auto max-w-xl rounded-[30px] border border-[#c5a25b]/28 bg-[linear-gradient(180deg,rgba(246,239,222,0.99),rgba(231,220,191,0.97))] p-6 text-[#18140d] shadow-[0_40px_100px_-50px_rgba(0,0,0,1)] sm:p-8">
+          <div className={stacked ? 'mt-8' : 'lg:col-span-7'}>
+            <div
+              className={
+                stacked
+                  ? 'rounded-[30px] border border-[#c5a25b]/28 bg-[linear-gradient(180deg,rgba(246,239,222,0.99),rgba(231,220,191,0.97))] p-6 text-[#18140d] shadow-[0_40px_100px_-50px_rgba(0,0,0,1)] sm:p-8'
+                  : 'mx-auto max-w-xl rounded-[30px] border border-[#c5a25b]/28 bg-[linear-gradient(180deg,rgba(246,239,222,0.99),rgba(231,220,191,0.97))] p-6 text-[#18140d] shadow-[0_40px_100px_-50px_rgba(0,0,0,1)] sm:p-8'
+              }
+            >
               {children}
             </div>
           </div>

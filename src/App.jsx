@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import AccountPage from './components/AccountPage'
 import AccountConfirmedPage from './components/AccountConfirmedPage'
 import HomePage from './components/HomePage'
 import LoginPage from './components/LoginPage'
@@ -38,6 +39,10 @@ export default function App() {
 
   if (route === ROUTES.LOGIN) {
     return <LoginPage session={session} />
+  }
+
+  if (route === ROUTES.ACCOUNT) {
+    return <AccountPage session={session} />
   }
 
   if (route === ROUTES.PASSWORD_RESET) {

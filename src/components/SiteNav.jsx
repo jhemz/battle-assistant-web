@@ -27,10 +27,14 @@ export default function SiteNav({ session }) {
         <div className="flex items-center gap-2">
           {session?.user ? (
             <>
-              <div className="hidden items-center gap-2 rounded-2xl border border-[#c5a25b]/20 bg-white/[0.04] px-3 py-2 text-sm text-stone-200 sm:inline-flex">
+              <button
+                type="button"
+                onClick={() => navigateTo(ROUTES.ACCOUNT)}
+                className="hidden items-center gap-2 rounded-2xl border border-[#c5a25b]/20 bg-white/[0.04] px-3 py-2 text-sm text-stone-200 transition hover:border-[#ead296]/35 hover:bg-white/[0.08] sm:inline-flex"
+              >
                 <UserCircle2 size={16} className="text-[#ead296]" />
                 <span>{session.user.email}</span>
-              </div>
+              </button>
               <button
                 type="button"
                 onClick={handleSignOut}

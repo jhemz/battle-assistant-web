@@ -1,76 +1,26 @@
-import { ArrowRight, Database, ShieldAlert, Sparkles } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ArrowRight, Layers3, ScrollText, Shield, Swords } from 'lucide-react'
 import heroImg from '../assets/herBA.png'
 import { navigateTo, ROUTES } from './account/accountFlow'
-import CharacterTable from './CharacterTable'
-import { fetchBackupData, fetchCharacterImageList } from '../services/backupApi'
 import SiteNav from './SiteNav'
-import { buildImageUrlMap, extractCharacters } from '../utils/characters'
 
 export default function HomePage({ session }) {
-  const [backupState, setBackupState] = useState({
-    status: session?.user ? 'loading' : 'idle',
-    data: null,
-    imageItems: [],
-    error: '',
-  })
-
-  useEffect(() => {
-    let cancelled = false
-
-    async function loadBackup() {
-      if (!session?.user) {
-        setBackupState({
-          status: 'idle',
-          data: null,
-          imageItems: [],
-          error: '',
-        })
-        return
-      }
-
-      setBackupState({
-        status: 'loading',
-        data: null,
-        imageItems: [],
-        error: '',
-      })
-
-      try {
-        const [data, imageItems] = await Promise.all([
-          fetchBackupData(),
-          fetchCharacterImageList().catch(() => []),
-        ])
-
-        if (!cancelled) {
-          setBackupState({
-            status: 'ready',
-            data,
-            imageItems,
-            error: '',
-          })
-        }
-      } catch (error) {
-        if (!cancelled) {
-          setBackupState({
-            status: 'error',
-            data: null,
-            imageItems: [],
-            error: error.message || 'Cloud backup could not be loaded.',
-          })
-        }
-      }
-    }
-
-    loadBackup()
-
-    return () => {
-      cancelled = true
-    }
-  }, [session])
-
-  const characters = backupState.data ? extractCharacters(backupState.data) : []
-  const imageUrls = buildImageUrlMap(backupState.imageItems)
+  const brochureFeatures = [
+    {
+      title: 'Model profiles',
+      copy: 'Browse core stats, hero resources, and battle-ready details quickly.',
+      icon: 'swords',
+    },
+    {
+      title: 'Roster support',
+      copy: 'Keep points and loadouts organised without digging through notes.',
+      icon: 'scroll',
+    },
+    {
+      title: 'Account recovery',
+      copy: 'Email confirmation, sign-in, and password reset are now available on the web too.',
+      icon: 'shield',
+    },
+  ]
 
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,#08100d_0%,#101b14_24%,#e4d8be_84%,#f4ecda_100%)] text-stone-900">
@@ -88,7 +38,7 @@ export default function HomePage({ session }) {
 Build and manage your army.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-stone-200/86">
-             View your saved armies, units, and wargear, and manage your account.
+             Build armies, track heroes and wargear, and keep your Middle-earth Strategy sessions moving with a cleaner companion experience.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -111,9 +61,9 @@ Build and manage your army.
 
             <div className="mt-10 grid gap-3 sm:grid-cols-3">
               {[
-                ['Shared login', 'Same Supabase account as the app'],
-                ['Secure recovery', 'Email confirmation and reset links'],
-                ['Browser session', 'Stay signed in on the web'],
+                ['Fast army reference', 'Check profiles, points, and key stats quickly at the table.'],
+                ['Account sync', 'Use the same BattleAssistant login across mobile and web.'],
+                ['Cloud-ready', 'Open your latest saved roster from the account page.'],
               ].map(([title, copy]) => (
                 <div
                   key={title}
@@ -144,42 +94,51 @@ Build and manage your army.
         </section>
 
         <section className="relative mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-          <div className="rounded-[30px] border border-[#7e6632]/55 bg-[radial-gradient(circle_at_20%_15%,rgba(25,61,43,0.24),transparent_28%),radial-gradient(circle_at_80%_0%,rgba(49,37,18,0.22),transparent_26%),linear-gradient(180deg,rgba(12,28,21,0.98),rgba(8,21,16,0.98))] p-5 shadow-[0_28px_70px_-40px_rgba(0,0,0,0.72)] md:p-7">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-[#d4b56f]">
-              <Database size={14} />
-              Cloud backup
+          <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+            <div className="rounded-[30px] border border-[#7e6632]/55 bg-[radial-gradient(circle_at_20%_15%,rgba(25,61,43,0.24),transparent_28%),radial-gradient(circle_at_80%_0%,rgba(49,37,18,0.22),transparent_26%),linear-gradient(180deg,rgba(12,28,21,0.98),rgba(8,21,16,0.98))] p-6 shadow-[0_28px_70px_-40px_rgba(0,0,0,0.72)] md:p-7">
+              <div className="text-xs font-semibold uppercase tracking-[0.24em] text-[#d4b56f]">Why use it</div>
+              <h2 className="mt-3 font-serif text-3xl tracking-tight text-[#f6ead0]">Built for quick reference during play</h2>
+              <div className="mt-6 grid gap-4 sm:grid-cols-3">
+                {brochureFeatures.map((feature) => (
+                  <div
+                    key={feature.title}
+                    className="rounded-[22px] border border-[#8f7238]/45 bg-[linear-gradient(180deg,rgba(17,37,27,0.82),rgba(12,27,20,0.86))] p-4 text-[#e7d6aa]"
+                  >
+                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#8f7238]/45 bg-black/15 text-[#d9be78]">
+                      {feature.icon === 'swords' && <Swords size={18} />}
+                      {feature.icon === 'scroll' && <ScrollText size={18} />}
+                      {feature.icon === 'shield' && <Shield size={18} />}
+                    </div>
+                    <div className="mt-4 text-lg font-semibold text-[#f1ddb0]">{feature.title}</div>
+                    <p className="mt-2 text-sm leading-6 text-[#d7caac]/82">{feature.copy}</p>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            {!session?.user && (
-              <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#8f7238]/55 bg-[linear-gradient(180deg,rgba(12,35,25,0.9),rgba(10,29,21,0.9))] px-4 py-4 text-sm text-[#d9c795]">
-                <Sparkles size={18} className="mt-0.5 shrink-0 text-[#d7bb75]" />
-                <div>Log in and the website will fetch your `data` backup from the S3 presigned download flow automatically.</div>
+            <div className="rounded-[30px] border border-[#7e6632]/55 bg-[linear-gradient(180deg,rgba(18,26,20,0.98),rgba(10,17,13,0.98))] p-6 shadow-[0_28px_70px_-40px_rgba(0,0,0,0.72)]">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-[#d4b56f]">
+                <Layers3 size={14} />
+                Screenshots
               </div>
-            )}
+              <h2 className="mt-3 font-serif text-3xl tracking-tight text-[#f6ead0]">Gameplay previews next</h2>
+              <p className="mt-3 text-sm leading-6 text-[#d7caac]/82">
+                This homepage is now the brochure side of the site. We can drop in real app screenshots here next for army building, browsing models, and in-game flow.
+              </p>
 
-            {session?.user && backupState.status === 'loading' && (
-              <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#8f7238]/55 bg-[linear-gradient(180deg,rgba(12,35,25,0.9),rgba(10,29,21,0.9))] px-4 py-4 text-sm text-[#d9c795]">
-                <Sparkles size={18} className="mt-0.5 shrink-0 text-[#d7bb75]" />
-                <div>Fetching your latest cloud backup from S3...</div>
+              <div className="mt-6 grid gap-3">
+                {[1, 2, 3].map((panel) => (
+                  <div
+                    key={panel}
+                    className="rounded-[24px] border border-dashed border-[#9f8347]/45 bg-[linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01))] p-4"
+                  >
+                    <div className="aspect-[16/9] rounded-[18px] border border-[#8f7238]/35 bg-[radial-gradient(circle_at_20%_20%,rgba(201,168,98,0.12),transparent_20%),linear-gradient(180deg,rgba(18,27,22,0.98),rgba(8,13,11,0.98))]" />
+                    <div className="mt-3 text-sm font-semibold text-[#ead296]">Screenshot slot {panel}</div>
+                    <div className="mt-1 text-xs uppercase tracking-[0.2em] text-[#bca069]">Ready for real app capture</div>
+                  </div>
+                ))}
               </div>
-            )}
-
-            {session?.user && backupState.status === 'error' && (
-              <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#9c5f4e]/45 bg-[linear-gradient(180deg,rgba(65,29,22,0.92),rgba(48,21,17,0.92))] px-4 py-4 text-sm text-[#f0d6cb]">
-                <ShieldAlert size={18} className="mt-0.5 shrink-0 text-[#8d4a35]" />
-                <div>{backupState.error}</div>
-              </div>
-            )}
-
-            {session?.user && backupState.status === 'ready' && (
-              <div className="mt-4 space-y-5">
-                <div className="rounded-2xl border border-[#8f7238]/55 bg-[linear-gradient(180deg,rgba(12,35,25,0.9),rgba(10,29,21,0.9))] px-4 py-4 text-sm text-[#d9c795]">
-                  Your cloud save has been fetched using the authenticated backup API and presigned S3 download URL. Characters found: {characters.length}.
-                </div>
-
-                <CharacterTable characters={characters} imageUrls={imageUrls} />
-              </div>
-            )}
+            </div>
           </div>
         </section>
       </main>

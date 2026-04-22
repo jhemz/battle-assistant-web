@@ -6,6 +6,7 @@ import {
   Skull,
   Swords,
 } from 'lucide-react'
+import { useState } from 'react'
 import appIcon from '../assets/appicon.png'
 import baseModelsHeaderImg from '../assets/base-models-header.png'
 import goldCorner from '../assets/band.png'
@@ -36,6 +37,37 @@ function TraitBadge({ show, icon, label }) {
   )
 }
 
+function CharacterPortrait({ src, alt }) {
+  const [attempt, setAttempt] = useState(0)
+  const separator = src?.includes('?') ? '&' : '?'
+  const currentSrc = src
+    ? attempt > 0
+      ? `${src}${separator}retry=${attempt}`
+      : src
+    : appIcon
+
+  function handleError() {
+    if (!src) return
+
+    if (attempt >= 2) {
+      setAttempt(99)
+      return
+    }
+
+    setAttempt((value) => value + 1)
+  }
+
+  return (
+    <img
+      src={attempt >= 99 ? appIcon : currentSrc}
+      alt={alt}
+      className="h-full w-full rounded-full object-cover"
+      draggable={false}
+      onError={handleError}
+    />
+  )
+}
+
 export default function CharacterTable({ characters, imageUrls }) {
   if (!characters.length) {
     return (
@@ -48,16 +80,15 @@ export default function CharacterTable({ characters, imageUrls }) {
   return (
     <div className="mx-auto max-w-4xl">
       <div className="rounded-[28px] border border-[#7e6632]/60 bg-[linear-gradient(180deg,rgba(13,29,22,0.98),rgba(8,21,16,0.98))] p-4 shadow-[0_30px_80px_-42px_rgba(0,0,0,0.82)]">
-        <div className="relative overflow-hidden rounded-[22px] border border-[#9b7d3d]/45 bg-[linear-gradient(180deg,rgba(30,29,20,0.78),rgba(24,20,14,0.88))] px-5 py-7">
-          <div
-            className="absolute inset-0 opacity-55"
-            style={{
-              backgroundImage: `url(${baseModelsHeaderImg})`,
-              backgroundPosition: 'center',
-              backgroundSize: 'cover',
-            }}
+        <div className="relative isolate overflow-hidden rounded-[22px] border border-[#9b7d3d]/45 bg-[linear-gradient(180deg,rgba(30,29,20,0.78),rgba(24,20,14,0.88))] px-5 py-8">
+          <img
+            src={baseModelsHeaderImg}
+            alt=""
+            aria-hidden
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-60 select-none"
+            style={{ objectPosition: 'center 55%' }}
           />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_40%,rgba(255,255,255,0.03),transparent_28%),radial-gradient(circle_at_75%_42%,rgba(255,255,255,0.03),transparent_28%),linear-gradient(180deg,rgba(4,8,6,0.46),rgba(14,11,8,0.66))]" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,10,8,0.42),rgba(9,12,10,0.56))]" />
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#dfbf79] to-transparent opacity-80" />
           <div className="relative text-center text-[#e2c27b]">
             <div className="text-3xl font-semibold uppercase tracking-[0.3em]">Base Models</div>
@@ -115,12 +146,7 @@ export default function CharacterTable({ characters, imageUrls }) {
                 <div className="grid gap-4 md:grid-cols-[90px_minmax(0,1fr)]">
                   <div className="flex flex-col items-center justify-start">
                     <div className="relative flex h-[78px] w-[78px] items-center justify-center rounded-full border-[3px] border-[#8e6b33]/75 bg-white p-[3px] shadow-[0_10px_26px_-18px_rgba(0,0,0,0.6)]">
-                      <img
-                        src={imageUrl}
-                        alt={character.name}
-                        className="h-full w-full rounded-full object-cover"
-                        draggable={false}
-                      />
+                      <CharacterPortrait key={imageUrl} src={imageUrl} alt={character.name} />
                     </div>
 
                     <div className="mt-3 text-center text-[#5b1607]">
@@ -190,12 +216,7 @@ export default function CharacterTable({ characters, imageUrls }) {
               <div className="relative hidden md:grid md:grid-cols-[92px_minmax(220px,1.4fr)_repeat(9,minmax(36px,1fr))_132px] md:items-center md:gap-2">
                 <div className="flex flex-col items-center">
                   <div className="relative flex h-[72px] w-[72px] items-center justify-center rounded-full border-[3px] border-[#8e6b33]/75 bg-white p-[3px] shadow-[0_10px_26px_-18px_rgba(0,0,0,0.6)]">
-                    <img
-                      src={imageUrl}
-                      alt={character.name}
-                      className="h-full w-full rounded-full object-cover"
-                      draggable={false}
-                    />
+                    <CharacterPortrait key={imageUrl} src={imageUrl} alt={character.name} />
                   </div>
                   <div className="mt-3 rounded-full border border-[#8f7238]/65 bg-[rgba(45,32,17,0.72)] px-3 py-1 text-center text-sm font-semibold tracking-tight text-[#dfbf79]">
                     {character.pointsLabel}

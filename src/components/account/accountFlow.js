@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 export const ROUTES = {
   HOME: 'home',
   LOGIN: 'login',
+  ACCOUNT: 'account',
   PASSWORD_RESET: 'reset-password',
   ACCOUNT_CONFIRMED: 'account-confirmed',
 }
@@ -10,6 +11,7 @@ export const ROUTES = {
 const PATH_ROUTES = {
   '/': ROUTES.HOME,
   '/account/login': ROUTES.LOGIN,
+  '/account': ROUTES.ACCOUNT,
   '/account/reset-password': ROUTES.PASSWORD_RESET,
   '/account/confirmed': ROUTES.ACCOUNT_CONFIRMED,
 }
@@ -18,6 +20,7 @@ const HASH_ROUTES = {
   home: ROUTES.HOME,
   login: ROUTES.LOGIN,
   'account/login': ROUTES.LOGIN,
+  account: ROUTES.ACCOUNT,
   reset: ROUTES.PASSWORD_RESET,
   'reset-password': ROUTES.PASSWORD_RESET,
   reset_password: ROUTES.PASSWORD_RESET,
@@ -143,6 +146,8 @@ export function navigateTo(route) {
   const path =
     route === ROUTES.LOGIN
       ? '/account/login'
+      : route === ROUTES.ACCOUNT
+        ? '/account'
       : route === ROUTES.PASSWORD_RESET
       ? '/account/reset-password'
       : route === ROUTES.ACCOUNT_CONFIRMED
