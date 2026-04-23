@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight, Eye, EyeOff, KeyRound, Mail, UserCircle2 } from 'lucide-react'
 import AccountShell from './account/AccountShell'
 import {
@@ -26,6 +26,12 @@ export default function LoginPage({ session }) {
     kind: 'note',
     text: 'Sign in with the same BattleAssistant account you use in the app.',
   })
+
+  useEffect(() => {
+    if (session?.user) {
+      navigateTo(ROUTES.ACCOUNT)
+    }
+  }, [session])
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -113,10 +119,7 @@ export default function LoginPage({ session }) {
 
     if (mode === 'create') {
       if (data?.session) {
-        setMessage({
-          kind: 'success',
-          text: 'Account created and signed in. Your browser session is now active.',
-        })
+        navigateTo(ROUTES.ACCOUNT)
         return
       }
 
@@ -127,10 +130,7 @@ export default function LoginPage({ session }) {
       return
     }
 
-    setMessage({
-      kind: 'success',
-      text: 'Signed in successfully. Your browser session is now active.',
-    })
+    navigateTo(ROUTES.ACCOUNT)
   }
 
   const inputClasses =

@@ -68,7 +68,7 @@ function CharacterPortrait({ src, alt }) {
   )
 }
 
-export default function CharacterTable({ characters, imageUrls }) {
+export default function CharacterTable({ characters, imageUrls, onCharacterSelect }) {
   if (!characters.length) {
     return (
       <div className="rounded-2xl border border-[#8f7238]/55 bg-[linear-gradient(180deg,rgba(12,31,22,0.95),rgba(9,24,18,0.95))] px-4 py-4 text-sm text-[#dbc898]">
@@ -78,7 +78,7 @@ export default function CharacterTable({ characters, imageUrls }) {
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="w-full">
       <div className="rounded-[28px] border border-[#7e6632]/60 bg-[linear-gradient(180deg,rgba(13,29,22,0.98),rgba(8,21,16,0.98))] p-4 shadow-[0_30px_80px_-42px_rgba(0,0,0,0.82)]">
         <div className="relative isolate overflow-hidden rounded-[22px] border border-[#9b7d3d]/45 bg-[linear-gradient(180deg,rgba(30,29,20,0.78),rgba(24,20,14,0.88))] px-5 py-8">
           <img
@@ -129,7 +129,17 @@ export default function CharacterTable({ characters, imageUrls }) {
           return (
             <article
               key={character.id || character.name}
-              className="relative overflow-hidden rounded-[18px] border border-[#8f7238]/70 bg-[radial-gradient(circle_at_20%_50%,rgba(18,58,40,0.34),transparent_30%),radial-gradient(circle_at_80%_50%,rgba(24,45,34,0.18),transparent_30%),linear-gradient(180deg,rgba(13,33,24,0.98),rgba(10,27,20,0.98))] p-4 shadow-[0_18px_46px_-30px_rgba(0,0,0,0.6)]"
+              role={onCharacterSelect ? 'button' : undefined}
+              tabIndex={onCharacterSelect ? 0 : undefined}
+              onClick={() => onCharacterSelect?.(character)}
+              onKeyDown={(event) => {
+                if (!onCharacterSelect) return
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  onCharacterSelect(character)
+                }
+              }}
+              className="relative overflow-hidden rounded-[18px] border border-[#8f7238]/70 bg-[radial-gradient(circle_at_20%_50%,rgba(18,58,40,0.34),transparent_30%),radial-gradient(circle_at_80%_50%,rgba(24,45,34,0.18),transparent_30%),linear-gradient(180deg,rgba(13,33,24,0.98),rgba(10,27,20,0.98))] p-4 shadow-[0_18px_46px_-30px_rgba(0,0,0,0.6)] transition hover:border-[#d7bc7b]/70 hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#d7bc7b]/70"
             >
               <div className="absolute inset-0 rounded-[18px] ring-1 ring-[#d7bc7b]/18" />
            
