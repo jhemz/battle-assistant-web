@@ -12,6 +12,7 @@ import {
   History,
   Home,
   Library,
+  Menu,
   ScrollText,
   Settings,
   Shield,
@@ -22,6 +23,7 @@ import {
   UserCircle2,
   Users,
   WandSparkles,
+  X,
 } from 'lucide-react'
 import { createElement } from 'react'
 import { useState } from 'react'
@@ -220,6 +222,7 @@ export default function AccountPage({ session }) {
   const [selectedCharacter, setSelectedCharacter] = useState(null)
   const [activeTab, setActiveTab] = useState('dashboard')
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const data = accountState.data
   const userStats = data?.userStats ?? {}
   const profile = data?.profile
@@ -232,6 +235,17 @@ export default function AccountPage({ session }) {
   async function handleSignOut() {
     await signOut()
     navigateTo(ROUTES.HOME)
+  }
+
+  function handleSidebarAction(id) {
+    setMobileNavOpen(false)
+
+    if (id === 'home') {
+      navigateTo(ROUTES.HOME)
+      return
+    }
+
+    setActiveTab(id)
   }
 
   function renderCharacterPage(title = 'Characters') {
@@ -579,14 +593,7 @@ export default function AccountPage({ session }) {
             <button
               key={id}
               type="button"
-              onClick={() => {
-                if (id === 'home') {
-                  navigateTo(ROUTES.HOME)
-                  return
-                }
-
-                setActiveTab(id)
-              }}
+              onClick={() => handleSidebarAction(id)}
               className={`flex w-full items-center gap-4 rounded-[10px] px-4 py-3 text-left text-[15px] transition ${
                 activeTab === id
                   ? 'border border-[#6f5b2c] bg-[linear-gradient(180deg,rgba(62,57,28,0.58),rgba(21,29,18,0.9))] text-[#f1d36e]'
@@ -620,31 +627,111 @@ export default function AccountPage({ session }) {
         </div>
       </div>
 
+      {mobileNavOpen && (
+        <>
+          <button
+            type="button"
+            aria-label="Close navigation"
+            onClick={() => setMobileNavOpen(false)}
+            className="fixed inset-0 z-40 bg-black/60 xl:hidden"
+          />
+          <div className="fixed inset-y-0 left-0 z-50 w-[88vw] max-w-[320px] overflow-y-auto border-r border-[#7b642e]/70 bg-[linear-gradient(180deg,#07110d,#020605)] px-5 py-5 shadow-[0_0_0_1px_rgba(0,0,0,0.3),0_28px_80px_-30px_rgba(0,0,0,1)] xl:hidden">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="grid h-14 w-14 place-items-center rounded-[14px] border border-[#af8e42] bg-black/35">
+                  <img src={appIcon} alt="" className="h-10 w-10 rounded-lg object-cover" draggable={false} />
+                </div>
+                <div>
+                  <div className="font-serif text-xl font-semibold uppercase tracking-[0.12em] text-[#f2e8c9]">Battle Assistant</div>
+                  <div className="mt-1 text-[10px] uppercase tracking-[0.24em] text-[#c7b273]">Middle-earth Strategy</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(false)}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#4e4127] bg-black/25 text-[#efd68c]"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <nav className="mt-6 space-y-1">
+              {SIDEBAR_ITEMS.map(([id, label, IconComponent]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleSidebarAction(id)}
+                  className={`flex w-full items-center gap-4 rounded-[10px] px-4 py-3 text-left text-[15px] transition ${
+                    activeTab === id
+                      ? 'border border-[#6f5b2c] bg-[linear-gradient(180deg,rgba(62,57,28,0.58),rgba(21,29,18,0.9))] text-[#f1d36e]'
+                      : 'text-[#d4c9ab] hover:bg-white/[0.04] hover:text-[#f1d36e]'
+                  }`}
+                >
+                  {createElement(IconComponent, { size: 20 })}
+                  {label}
+                </button>
+              ))}
+            </nav>
+
+            <div className="mt-6 rounded-[14px] border border-[#5a4d29] bg-[linear-gradient(180deg,rgba(15,27,21,0.95),rgba(5,12,10,0.98))] p-4">
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#f0e2b8]">Battle Assistant Mobile App</div>
+              <p className="mt-3 text-sm leading-6 text-[#d8cba8]">Take your armies and battles anywhere.</p>
+              <div className="mt-4 grid gap-2">
+                <a
+                  href="#"
+                  aria-label="Download Battle Assistant on the App Store"
+                  className="inline-flex rounded-lg transition hover:brightness-110"
+                >
+                  <img
+                    src={appStoreBadge}
+                    alt="Download on the App Store"
+                    className="h-10 w-auto"
+                    draggable={false}
+                  />
+                </a>
+                <div className="rounded-lg border border-[#6d5b32] bg-black/30 px-3 py-2 text-xs text-[#ead89d]">Get it on Google Play</div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
       <main className="min-h-screen xl:pl-[286px]">
         <header className="sticky top-0 z-30 border-b border-[#1c241f] bg-black/80 backdrop-blur">
-          <div className="flex items-center justify-between gap-4 px-5 py-3 xl:px-7">
-            <div className="xl:hidden">
-              <div className="font-serif text-lg uppercase tracking-[0.16em] text-[#f2e8c9]">Battle Assistant</div>
+          <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 xl:px-7">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(true)}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#4e4127] bg-black/25 text-[#efd68c] xl:hidden"
+                aria-label="Open navigation"
+              >
+                <Menu size={18} />
+              </button>
+              <div className="xl:hidden">
+                <div className="font-serif text-base uppercase tracking-[0.14em] text-[#f2e8c9] sm:text-lg">Battle Assistant</div>
+                <div className="text-[10px] uppercase tracking-[0.2em] text-[#b7a16c]">Account</div>
+              </div>
             </div>
-            <div className="ml-auto flex items-center gap-5 text-sm text-[#c9bea0]">
-              <div className="hidden items-center gap-2 sm:flex">
+            <div className="ml-auto flex items-center gap-3 text-sm text-[#c9bea0] sm:gap-4">
+              <div className="hidden items-center gap-2 lg:flex">
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 Last sync: {lastSync ? `${formatDate(lastSync, { day: 'numeric', month: 'short' })}, ${formatTime(lastSync)}` : 'Not synced'}
               </div>
-              <div className="h-8 w-px bg-[#242d27]" />
-              <Bell size={19} className="text-[#d6b56e]" />
-              <div className="h-8 w-px bg-[#242d27]" />
+              <div className="hidden h-8 w-px bg-[#242d27] sm:block" />
+              <Bell size={18} className="hidden text-[#d6b56e] sm:block" />
+              <div className="hidden h-8 w-px bg-[#242d27] sm:block" />
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setProfileMenuOpen((value) => !value)}
-                  className="inline-flex items-center gap-3 rounded-full text-[#f2e8c9] transition hover:text-[#efd68c]"
+                  className="inline-flex items-center gap-2 rounded-full text-[#f2e8c9] transition hover:text-[#efd68c] sm:gap-3"
                   aria-expanded={profileMenuOpen}
                 >
-                  <span className="grid h-10 w-10 place-items-center rounded-full border border-[#af8e42] bg-[linear-gradient(180deg,#173428,#07110d)]">
-                    <img src={appIcon} alt="" className="h-8 w-8 rounded-full object-cover" draggable={false} />
+                  <span className="grid h-9 w-9 place-items-center rounded-full border border-[#af8e42] bg-[linear-gradient(180deg,#173428,#07110d)] sm:h-10 sm:w-10">
+                    <img src={appIcon} alt="" className="h-7 w-7 rounded-full object-cover sm:h-8 sm:w-8" draggable={false} />
                   </span>
-                  <span>{displayName}</span>
+                  <span className="hidden max-w-[140px] truncate sm:inline">{displayName}</span>
                   <ChevronDown size={16} />
                 </button>
 
@@ -678,8 +765,28 @@ export default function AccountPage({ session }) {
           </div>
         </header>
 
-        <div className="px-5 py-5 xl:px-7">
-          <section className="relative overflow-hidden rounded-[22px] border border-[#2e3b34] bg-[#08120f] p-6 shadow-[0_30px_80px_-46px_rgba(0,0,0,0.95)] lg:p-8">
+        <div className="px-4 py-4 sm:px-5 xl:px-7">
+          <div className="mb-4 xl:hidden">
+            <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {SIDEBAR_ITEMS.slice(0, 7).map(([id, label, IconComponent]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleSidebarAction(id)}
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition ${
+                    activeTab === id
+                      ? 'border-[#7a6332] bg-[linear-gradient(180deg,rgba(62,57,28,0.58),rgba(21,29,18,0.9))] text-[#f1d36e]'
+                      : 'border-[#384032] bg-black/20 text-[#d4c9ab]'
+                  }`}
+                >
+                  {createElement(IconComponent, { size: 14 })}
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <section className="relative overflow-hidden rounded-[22px] border border-[#2e3b34] bg-[#08120f] p-5 shadow-[0_30px_80px_-46px_rgba(0,0,0,0.95)] sm:p-6 lg:p-8">
             <img
               src={armiesBg}
               alt=""
@@ -689,13 +796,13 @@ export default function AccountPage({ session }) {
             />
             <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,10,8,0.92)_0%,rgba(6,13,11,0.68)_44%,rgba(6,13,11,0.18)_100%)]" />
             <div className="relative grid gap-6 lg:grid-cols-[160px_minmax(0,1fr)_230px] lg:items-center">
-              <div className="mx-auto grid h-36 w-36 place-items-center rounded-full border-2 border-[#af8e42] bg-[radial-gradient(circle,#163d2e,#06100c)] p-4 shadow-[0_0_0_8px_rgba(175,142,66,0.12)] lg:mx-0">
+              <div className="mx-auto grid h-24 w-24 place-items-center rounded-full border-2 border-[#af8e42] bg-[radial-gradient(circle,#163d2e,#06100c)] p-3 shadow-[0_0_0_8px_rgba(175,142,66,0.12)] sm:h-28 sm:w-28 lg:mx-0 lg:h-36 lg:w-36 lg:p-4">
                 <img src={appIcon} alt="" className="h-full w-full rounded-full object-cover" draggable={false} />
               </div>
               <div>
-                <div className="text-[#ead89d]">Welcome back,</div>
-                <h1 className="font-serif text-5xl font-semibold tracking-tight text-[#f4ecd3]">{displayName}</h1>
-                <p className="mt-1 text-lg text-[#e1d6b9]">{session.user.email}</p>
+                <div className="text-sm text-[#ead89d] sm:text-base">Welcome back,</div>
+                <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#f4ecd3] sm:text-4xl lg:text-5xl">{displayName}</h1>
+                <p className="mt-1 break-all text-sm text-[#e1d6b9] sm:text-base lg:text-lg">{session.user.email}</p>
                 <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-700/55 bg-emerald-950/40 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#a7e7a0]">
                   <Database size={13} />
                   Supabase Account
@@ -717,7 +824,7 @@ export default function AccountPage({ session }) {
                   </div>
                 </div>
               </div>
-              <div className="relative space-y-3">
+              <div className="relative grid gap-3 sm:grid-cols-2 lg:block">
                 <TopActionButton icon={Cloud} primary onClick={() => setActiveTab('account-sync')}>Manage Account & Sync</TopActionButton>
                 <TopActionButton icon={Gamepad2} onClick={() => navigateTo(ROUTES.HOME)}>Open Mobile App</TopActionButton>
               </div>
