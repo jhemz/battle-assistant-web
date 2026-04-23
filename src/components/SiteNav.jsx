@@ -51,10 +51,10 @@ export default function SiteNav({ session }) {
               <button
                 type="button"
                 onClick={() => navigateTo(ROUTES.ACCOUNT)}
-                className="hidden items-center gap-2 rounded-xl border border-[#a98547]/30 bg-black/15 px-3 py-2 text-sm text-[#efe3c4] transition hover:bg-black/25 sm:inline-flex"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#a98547]/30 bg-black/15 px-3 py-2 text-sm text-[#efe3c4] transition hover:bg-black/25"
               >
                 <UserCircle2 size={16} className="text-[#d6b271]" />
-                Account
+                <span className="hidden sm:inline">Account</span>
               </button>
               <button
                 type="button"
