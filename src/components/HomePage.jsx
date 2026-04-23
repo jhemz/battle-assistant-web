@@ -1,146 +1,349 @@
-import { ArrowRight, Layers3, ScrollText, Shield, Swords } from 'lucide-react'
-import heroImg from '../assets/herBA.png'
+import {
+  BookOpen,
+  Castle,
+  ChevronRight,
+  Cloud,
+  Crosshair,
+  LifeBuoy,
+  Lock,
+  MessagesSquare,
+  PlayCircle,
+  RefreshCw,
+  Shield,
+  Users,
+} from 'lucide-react'
+import appIcon from '../assets/appicon.png'
+import armiesImage from '../assets/armies_background.png'
+import battlesImage from '../assets/battles.png'
+import appStoreBadge from '../assets/download-on-the-app-store.svg'
+import heroBanner from '../assets/herBA.png'
+import macIphoneImage from '../assets/mac_iphone.png'
+import modelsImage from '../assets/base-models-header.png'
+import itemImage from '../assets/item.png'
 import { navigateTo, ROUTES } from './account/accountFlow'
 import SiteNav from './SiteNav'
 
-export default function HomePage({ session }) {
-  const brochureFeatures = [
-    {
-      title: 'Model profiles',
-      copy: 'Browse core stats, hero resources, and battle-ready details quickly.',
-      icon: 'swords',
-    },
-    {
-      title: 'Roster support',
-      copy: 'Keep points and loadouts organised without digging through notes.',
-      icon: 'scroll',
-    },
-    {
-      title: 'Account recovery',
-      copy: 'Email confirmation, sign-in, and password reset are now available on the web too.',
-      icon: 'shield',
-    },
-  ]
+const featureCards = [
+  {
+    title: 'Army Management',
+    copy: 'Organise your armies, units, and equipment with a calmer command view.',
+    icon: Shield,
+  },
+  {
+    title: 'Battle Tracking',
+    copy: 'Record battles, follow results, and spot patterns across your campaigns.',
+    icon: Crosshair,
+  },
+  {
+    title: 'Character Builder',
+    copy: 'Shape heroes, wargear, and roster details without bouncing between notes.',
+    icon: Users,
+  },
+  {
+    title: 'Faction Control',
+    copy: 'Keep alliances, factions, and collection structure tidy as your roster grows.',
+    icon: Castle,
+  },
+  {
+    title: 'Rules & Reference',
+    copy: 'Pull up profiles, reference material, and key details in a few clicks.',
+    icon: BookOpen,
+  },
+  {
+    title: 'Cross-Platform Sync',
+    copy: 'Use the same account across web and mobile and pick up where you left off.',
+    icon: Cloud,
+  },
+]
 
+const showcaseCards = [
+  {
+    title: 'Dashboard Overview',
+    copy: 'Get a full picture of your account, collections, and recent activity.',
+    image: armiesImage,
+  },
+  {
+    title: 'Army Management',
+    copy: 'Create and refine armies with dedicated spaces for units, wargear, and totals.',
+    image: battlesImage,
+  },
+  {
+    title: 'Battle History',
+    copy: 'Review battle records, results, and performance trends over time.',
+    image: modelsImage,
+  },
+  {
+    title: 'Character Builder',
+    copy: 'Track heroes, equipment, and progression in one place.',
+    image: itemImage,
+  },
+]
+
+const trustItems = [
+  {
+    title: 'Secure & Private',
+    copy: 'Your data is encrypted and your account stays protected.',
+    icon: Lock,
+  },
+  {
+    title: 'Regular Updates',
+    copy: 'New improvements and content can roll out through the same web experience.',
+    icon: RefreshCw,
+  },
+  {
+    title: 'Community Driven',
+    copy: 'Built around the flow tabletop players actually need during play.',
+    icon: MessagesSquare,
+  },
+  {
+    title: 'Expert Support',
+    copy: 'Account recovery and support paths are available when you need them.',
+    icon: LifeBuoy,
+  },
+]
+
+function HeroDevices() {
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#08100d_0%,#101b14_24%,#e4d8be_84%,#f4ecda_100%)] text-stone-900">
+    <div className="relative mx-auto w-full max-w-[56rem] min-h-[360px] sm:min-h-[460px] lg:min-h-[640px]">
+      <img
+        src={macIphoneImage}
+        alt="Battle Assistant shown on Mac and iPhone devices"
+        className="absolute bottom-[-2%] right-[-4%] w-[114%] max-w-none object-contain drop-shadow-[0_46px_80px_rgba(0,0,0,0.88)] sm:bottom-[-3%] sm:right-[-6%] sm:w-[118%] lg:bottom-[-4%] lg:right-[-10%] lg:w-[122%]"
+        draggable={false}
+      />
+    </div>
+  )
+}
+
+export default function HomePage({ session }) {
+  return (
+    <div className="min-h-screen bg-[#07100f] text-[#f2ead8]">
       <SiteNav session={session} />
-      <main className="relative isolate overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(234,210,150,0.14),transparent_20%),radial-gradient(circle_at_80%_24%,rgba(31,56,43,0.22),transparent_25%),linear-gradient(180deg,rgba(6,12,9,0.18),rgba(6,12,9,0))]" />
-        <div className="absolute inset-x-0 bottom-0 h-48 bg-[linear-gradient(180deg,transparent,rgba(244,236,218,0.88))]" />
-        <section className="relative mx-auto flex min-h-[calc(100vh-73px)] max-w-6xl flex-col justify-center gap-14 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:gap-18">
-          <div className="max-w-2xl lg:py-6">
-            <div className="inline-flex items-center rounded-full border border-[#c5a25b]/30 bg-[linear-gradient(180deg,rgba(18,31,23,0.94),rgba(10,18,13,0.94))] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#e5cd8f] shadow-[0_18px_45px_-28px_rgba(0,0,0,0.7)]">
-              BattleAssistant Web
-            </div>
-            <h1 className="mt-7 max-w-2xl text-balance font-serif text-5xl leading-[0.92] tracking-tight text-[#f8f1df] sm:text-6xl lg:text-7xl">
-           
-Build and manage your army.
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-stone-200/86">
-             Build armies, track heroes and wargear, and keep your Middle-earth Strategy sessions moving with a cleaner companion experience.
-            </p>
 
-            <div className="mt-8 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => navigateTo(ROUTES.LOGIN)}
-                className="inline-flex items-center gap-2 rounded-2xl bg-[linear-gradient(180deg,#ecd492,#bb9450)] px-5 py-3 text-sm font-semibold text-[#18140d] shadow-[0_18px_42px_-22px_rgba(234,210,150,0.95)] transition hover:translate-y-[-1px] hover:brightness-105"
-              >
-                Enter the camp
-                <ArrowRight size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateTo(ROUTES.PASSWORD_RESET)}
-                className="inline-flex items-center gap-2 rounded-2xl border border-[#c5a25b]/30 bg-white/8 px-5 py-3 text-sm font-semibold text-stone-100 backdrop-blur-sm transition hover:border-[#ead296]/40 hover:bg-white/12"
-              >
-                Recover your password
-              </button>
-            </div>
+      <main className="overflow-hidden">
+        <section className="relative isolate">
+          <img
+            src={heroBanner}
+            alt="Middle-earth themed Battle Assistant hero artwork"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+            draggable={false}
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,9,10,0.96)_0%,rgba(5,10,11,0.84)_38%,rgba(5,10,11,0.48)_68%,rgba(5,10,11,0.72)_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_26%_22%,rgba(235,197,126,0.18),transparent_20%),linear-gradient(180deg,rgba(7,12,13,0.3),rgba(7,12,13,0.9))]" />
 
-            <div className="mt-10 grid gap-3 sm:grid-cols-3">
-              {[
-                ['Fast army reference', 'Check profiles, points, and key stats quickly at the table.'],
-                ['Account sync', 'Use the same BattleAssistant login across mobile and web.'],
-                ['Cloud-ready', 'Open your latest saved roster from the account page.'],
-              ].map(([title, copy]) => (
-                <div
-                  key={title}
-                  className="rounded-[22px] border border-[#c5a25b]/20 bg-[linear-gradient(180deg,rgba(17,28,21,0.76),rgba(11,19,14,0.76))] p-4 text-stone-100 shadow-[0_18px_45px_-32px_rgba(0,0,0,0.8)] backdrop-blur-sm"
+          <div className="relative mx-auto grid min-h-[calc(100vh-80px)] max-w-7xl items-center gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-8 lg:px-8 lg:py-16">
+            <div className="max-w-xl lg:pb-16">
+              <div className="inline-flex items-center gap-3 rounded-full border border-[#bf9b59]/35 bg-black/20 px-4 py-2 text-[11px] uppercase tracking-[0.34em] text-[#d8b470] backdrop-blur-sm">
+                <img src={appIcon} alt="Battle Assistant app icon" className="h-8 w-8 rounded-full border border-[#bf9b59]/40" />
+                Battle Assistant
+              </div>
+
+              <h1 className="mt-8 max-w-xl font-serif text-5xl leading-[0.95] tracking-[0.03em] text-[#f3e7cf] sm:text-6xl lg:text-[5.4rem]">
+                Your ultimate Middle-earth strategy companion
+              </h1>
+
+              <p className="mt-6 max-w-lg text-lg leading-8 text-[#e7decb]/84">
+                Plan, manage, and conquer with a darker, cleaner hub for armies, battles, characters, and the tools
+                you reach for during play.
+              </p>
+
+              <div className="mt-7 space-y-3 text-sm text-[#d8d0be] sm:max-w-md">
+                {[
+                  'Manage armies, characters, and factions from one command view.',
+                  'Track battles and review performance without losing your campaign history.',
+                  'Access references and account sync across your devices.',
+                ].map((item) => (
+                  <div key={item} className="flex items-start gap-3">
+                    <span className="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#bf9b59]/45 bg-[#193324]/40 text-[#d8b470]">
+                      <ChevronRight size={12} />
+                    </span>
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-9 flex flex-wrap gap-4">
+                <button
+                  type="button"
+                  onClick={() => navigateTo(ROUTES.LOGIN)}
+                  className="inline-flex items-center justify-center rounded-xl bg-[linear-gradient(180deg,#e2bd74,#b98739)] px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.12em] text-[#181109] shadow-[0_22px_55px_-30px_rgba(226,189,116,0.75)] transition hover:-translate-y-0.5 hover:brightness-105"
                 >
-                  <div className="text-sm font-semibold text-[#ead296]">{title}</div>
-                  <p className="mt-2 text-sm leading-6 text-stone-300/82">{copy}</p>
+                  Start your journey
+                </button>
+                <a
+                  href="#showcase"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#bf9b59]/45 bg-black/18 px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.12em] text-[#eddcb4] backdrop-blur-sm transition hover:bg-black/28"
+                >
+                  <PlayCircle size={16} />
+                  Explore features
+                </a>
+              </div>
+
+              <div className="mt-6">
+                <a
+                  href="#"
+                  aria-label="Download Battle Assistant on the App Store"
+                  className="inline-flex rounded-xl transition hover:brightness-110"
+                >
+                  <img
+                    src={appStoreBadge}
+                    alt="Download on the App Store"
+                    className="h-12 w-auto"
+                    draggable={false}
+                  />
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:pl-2">
+              <HeroDevices />
+            </div>
+          </div>
+        </section>
+
+        <section id="features" className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+          <div className="rounded-[2rem] border border-[#6c5330] bg-[linear-gradient(180deg,rgba(9,17,17,0.98),rgba(6,12,13,0.98))] p-6 shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)] sm:p-8">
+            <div className="text-center">
+              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Powerful tools for every commander</div>
+            </div>
+
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+              {featureCards.map((feature) => {
+                const Icon = feature.icon
+                return (
+                  <div
+                    key={feature.title}
+                    className="rounded-[1.4rem] border border-[#775a31] bg-[linear-gradient(180deg,rgba(17,26,25,0.98),rgba(10,17,16,0.98))] p-5"
+                  >
+                    <div className="inline-flex h-14 w-14 items-center justify-center rounded-[1rem] border border-[#876739] bg-[radial-gradient(circle_at_30%_30%,rgba(112,157,92,0.35),rgba(28,42,29,0.15))] text-[#8db26f]">
+                      <Icon size={26} />
+                    </div>
+                    <div className="mt-5 font-serif text-xl uppercase tracking-[0.06em] text-[#e7c07b]">{feature.title}</div>
+                    <p className="mt-3 text-sm leading-7 text-[#cbc2b1]">{feature.copy}</p>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section id="showcase" className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+          <div className="rounded-[2rem] border border-[#6c5330] bg-[linear-gradient(180deg,rgba(9,17,17,0.98),rgba(6,12,13,0.98))] p-6 shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)] sm:p-8">
+            <div className="text-center">
+              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Built for strategists</div>
+            </div>
+
+            <div className="mt-8 grid gap-5 lg:grid-cols-4">
+              {showcaseCards.map((card) => (
+                <div key={card.title}>
+                  <div className="overflow-hidden rounded-[1.35rem] border border-[#7b5f35] bg-[#0a1111] shadow-[0_22px_45px_-32px_rgba(0,0,0,0.85)]">
+                    <img src={card.image} alt={card.title} className="aspect-[5/4] w-full object-cover" draggable={false} />
+                  </div>
+                  <div className="px-2 pb-1 pt-4">
+                    <div className="font-serif text-2xl uppercase tracking-[0.05em] text-[#e7c07b]">{card.title}</div>
+                    <p className="mt-2 text-sm leading-7 text-[#c9bfac]">{card.copy}</p>
+                  </div>
                 </div>
               ))}
             </div>
 
-          
-          </div>
-
-          <div className="w-full max-w-2xl">
-            <div className="relative overflow-hidden rounded-[34px] border border-[#c5a25b]/28 bg-[linear-gradient(180deg,rgba(14,24,18,0.98),rgba(7,13,10,0.98))] p-3 shadow-[0_40px_110px_-50px_rgba(0,0,0,0.95)]">
-              <div className="absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-[#ead296] to-transparent opacity-80" />
-              <div className="absolute -left-16 top-10 h-40 w-40 rounded-full bg-[#c5a25b]/10 blur-3xl" />
-              <div className="absolute -right-16 bottom-8 h-48 w-48 rounded-full bg-[#28513f]/18 blur-3xl" />
-              <img
-                src={heroImg}
-                alt="BattleAssistant preview artwork"
-                className="h-[460px] w-full rounded-[26px] object-cover object-center"
-                draggable={false}
-              />
+            <div className="mt-7 flex justify-center gap-3 text-[#d7b16c]">
+              {[0, 1, 2, 3].map((dot) => (
+                <span
+                  key={dot}
+                  className={`h-2.5 w-2.5 rounded-full ${dot === 0 ? 'bg-[#d7b16c]' : 'bg-[#d7b16c]/45'}`}
+                />
+              ))}
             </div>
           </div>
         </section>
 
-        <section className="relative mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-          <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-            <div className="rounded-[30px] border border-[#7e6632]/55 bg-[radial-gradient(circle_at_20%_15%,rgba(25,61,43,0.24),transparent_28%),radial-gradient(circle_at_80%_0%,rgba(49,37,18,0.22),transparent_26%),linear-gradient(180deg,rgba(12,28,21,0.98),rgba(8,21,16,0.98))] p-6 shadow-[0_28px_70px_-40px_rgba(0,0,0,0.72)] md:p-7">
-              <div className="text-xs font-semibold uppercase tracking-[0.24em] text-[#d4b56f]">Why use it</div>
-              <h2 className="mt-3 font-serif text-3xl tracking-tight text-[#f6ead0]">Built for quick reference during play</h2>
-              <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                {brochureFeatures.map((feature) => (
-                  <div
-                    key={feature.title}
-                    className="rounded-[22px] border border-[#8f7238]/45 bg-[linear-gradient(180deg,rgba(17,37,27,0.82),rgba(12,27,20,0.86))] p-4 text-[#e7d6aa]"
-                  >
-                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#8f7238]/45 bg-black/15 text-[#d9be78]">
-                      {feature.icon === 'swords' && <Swords size={18} />}
-                      {feature.icon === 'scroll' && <ScrollText size={18} />}
-                      {feature.icon === 'shield' && <Shield size={18} />}
-                    </div>
-                    <div className="mt-4 text-lg font-semibold text-[#f1ddb0]">{feature.title}</div>
-                    <p className="mt-2 text-sm leading-6 text-[#d7caac]/82">{feature.copy}</p>
-                  </div>
-                ))}
+        <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-6 rounded-[1.8rem] border border-[#6f5330] bg-[linear-gradient(180deg,rgba(10,17,17,0.98),rgba(8,14,14,0.98))] p-6 shadow-[0_24px_60px_-38px_rgba(0,0,0,0.85)] md:flex-row md:items-center md:justify-between">
+            <div className="flex items-center gap-4">
+              <img src={appIcon} alt="Battle Assistant app icon" className="h-20 w-20 rounded-full border border-[#b9914e]/40 shadow-[0_12px_36px_-20px_rgba(0,0,0,0.9)]" />
+              <div>
+                <div className="font-serif text-3xl uppercase tracking-[0.05em] text-[#e6be77]">Ready to lead your forces?</div>
+                <p className="mt-2 max-w-2xl text-sm leading-7 text-[#cdc3b2]">
+                  Join Battle Assistant on the web for account access, synced tools, and a sharper command center for
+                  your next game night.
+                </p>
               </div>
             </div>
 
-            <div className="rounded-[30px] border border-[#7e6632]/55 bg-[linear-gradient(180deg,rgba(18,26,20,0.98),rgba(10,17,13,0.98))] p-6 shadow-[0_28px_70px_-40px_rgba(0,0,0,0.72)]">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-[#d4b56f]">
-                <Layers3 size={14} />
-                Screenshots
-              </div>
-              <h2 className="mt-3 font-serif text-3xl tracking-tight text-[#f6ead0]">Gameplay previews next</h2>
-              <p className="mt-3 text-sm leading-6 text-[#d7caac]/82">
-                This homepage is now the brochure side of the site. We can drop in real app screenshots here next for army building, browsing models, and in-game flow.
-              </p>
-
-              <div className="mt-6 grid gap-3">
-                {[1, 2, 3].map((panel) => (
-                  <div
-                    key={panel}
-                    className="rounded-[24px] border border-dashed border-[#9f8347]/45 bg-[linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01))] p-4"
-                  >
-                    <div className="aspect-[16/9] rounded-[18px] border border-[#8f7238]/35 bg-[radial-gradient(circle_at_20%_20%,rgba(201,168,98,0.12),transparent_20%),linear-gradient(180deg,rgba(18,27,22,0.98),rgba(8,13,11,0.98))]" />
-                    <div className="mt-3 text-sm font-semibold text-[#ead296]">Screenshot slot {panel}</div>
-                    <div className="mt-1 text-xs uppercase tracking-[0.2em] text-[#bca069]">Ready for real app capture</div>
-                  </div>
-                ))}
-              </div>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => navigateTo(ROUTES.LOGIN)}
+                className="rounded-xl bg-[linear-gradient(180deg,#e2bd74,#b98739)] px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#181109] transition hover:brightness-105"
+              >
+                Sign up free
+              </button>
+              <a
+                href="#features"
+                className="rounded-xl border border-[#b9914e]/40 bg-black/18 px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#ecdab3] transition hover:bg-black/28"
+              >
+                Learn more
+              </a>
             </div>
           </div>
         </section>
+
+        <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+          <div className="grid gap-4 rounded-[1.6rem] border border-[#61492b] bg-[linear-gradient(180deg,rgba(8,14,15,0.98),rgba(6,11,12,0.98))] p-5 sm:grid-cols-2 xl:grid-cols-4">
+            {trustItems.map((item) => {
+              const Icon = item.icon
+              return (
+                <div key={item.title} className="flex items-start gap-4 rounded-[1.1rem] px-2 py-3">
+                  <div className="mt-1 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#8b6838] bg-black/20 text-[#d9b470]">
+                    <Icon size={18} />
+                  </div>
+                  <div>
+                    <div className="font-semibold uppercase tracking-[0.08em] text-[#e7c07b]">{item.title}</div>
+                    <p className="mt-1 text-sm leading-6 text-[#cbc2b1]">{item.copy}</p>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+
+        <footer id="support" className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-5 border-t border-[#3e3120] py-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center gap-4">
+              <img src={appIcon} alt="Battle Assistant app icon" className="h-11 w-11 rounded-full border border-[#8c6d3c]/45" />
+              <div>
+                <div className="font-serif text-2xl uppercase tracking-[0.06em] text-[#f1e1bc]">Battle Assistant</div>
+                <div className="text-xs uppercase tracking-[0.28em] text-[#b99657]">Middle-earth strategy</div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#c7bda9]">
+              <a href="#features" className="transition hover:text-[#edd9ad]">
+                Features
+              </a>
+              <a href="#showcase" className="transition hover:text-[#edd9ad]">
+                Showcase
+              </a>
+              <button
+                type="button"
+                onClick={() => navigateTo(ROUTES.LOGIN)}
+                className="text-left transition hover:text-[#edd9ad]"
+              >
+                Log in
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo(ROUTES.PASSWORD_RESET)}
+                className="text-left transition hover:text-[#edd9ad]"
+              >
+                Support
+              </button>
+            </div>
+
+            <div className="text-sm text-[#998d78]">© 2026 Battle Assistant. All rights reserved.</div>
+          </div>
+        </footer>
       </main>
     </div>
   )

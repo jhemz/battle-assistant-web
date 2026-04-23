@@ -26,7 +26,8 @@ import {
 import { createElement } from 'react'
 import { useState } from 'react'
 import appIcon from '../assets/appicon.png'
-import baseModelsHeader from '../assets/base-models-header.png'
+import armiesBg from '../assets/armies_background.png'
+import battlesBg from '../assets/battles.png'
 import appStoreBadge from '../assets/download-on-the-app-store.svg'
 import CharacterDetailModal from './CharacterDetailModal'
 import CharacterTable from './CharacterTable'
@@ -56,7 +57,8 @@ const COLLECTION_TILES = [
 ]
 
 const SIDEBAR_ITEMS = [
-  ['dashboard', 'Dashboard', Home],
+  ['home', 'Home', Home],
+  ['dashboard', 'Dashboard', BookOpen],
   ['characters', 'Characters', UserCircle2],
   ['armies', 'Armies', Users],
   ['factions', 'Factions', Flag],
@@ -199,6 +201,20 @@ function RecordCard({ title, meta, body }) {
   )
 }
 
+function ImageRecordCard({ title, meta, body, image }) {
+  return (
+    <div className="relative overflow-hidden rounded-[14px] border border-[#313a30] p-4">
+      <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-100" draggable={false} />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,10,8,0.76),rgba(4,10,8,0.62),rgba(4,10,8,0.82))]" />
+      <div className="relative">
+        <div className="text-lg font-semibold text-[#f3e6c8]">{title}</div>
+        {meta && <div className="mt-1 text-xs uppercase tracking-[0.16em] text-[#d6b56e]">{meta}</div>}
+        {body && <p className="mt-3 text-sm leading-6 text-[#cfc4a5]">{body}</p>}
+      </div>
+    </div>
+  )
+}
+
 export default function AccountPage({ session }) {
   const accountState = useAccountData(session)
   const [selectedCharacter, setSelectedCharacter] = useState(null)
@@ -251,11 +267,12 @@ export default function AccountPage({ session }) {
               rows={data?.armies ?? []}
               empty="No armies yet."
               renderRow={(army) => (
-                <RecordCard
+                <ImageRecordCard
                   key={army.id}
                   title={army.name}
                   meta={`${army.points_limit ?? 'Open'} pts`}
                   body={army.description || 'No description recorded.'}
+                  image={armiesBg}
                 />
               )}
             />
@@ -265,11 +282,12 @@ export default function AccountPage({ session }) {
               rows={data?.armyUnits ?? []}
               empty="No army units yet."
               renderRow={(unit) => (
-                <RecordCard
+                <ImageRecordCard
                   key={unit.id}
                   title={unit.is_leader ? 'Leader unit' : 'Army unit'}
                   meta={`Quantity ${unit.quantity}`}
                   body={unit.notes || 'No notes recorded.'}
+                  image={armiesBg}
                 />
               )}
             />
@@ -439,31 +457,46 @@ export default function AccountPage({ session }) {
             </div>
           </DashboardPanel>
 
-          <DashboardPanel>
-            <PanelTitle icon={Swords}>Recent Battles</PanelTitle>
-            <div className="relative min-h-[280px] overflow-hidden">
-              <img src={baseModelsHeader} alt="" className="absolute inset-0 h-full w-full object-cover opacity-22" draggable={false} />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,11,10,0.42),rgba(5,11,10,0.92))]" />
-              <div className="relative grid min-h-[280px] place-items-center p-6 text-center">
-                {(data?.battles ?? []).length ? (
-                  <div className="w-full space-y-3">
-                    {data.battles.slice(0, 4).map((battle) => (
-                      <button key={battle.id} type="button" onClick={() => setActiveTab('battles')} className="w-full rounded-[12px] border border-[#3b4538] bg-black/35 px-4 py-3 text-left">
-                        <div className="text-[#f3e6c8]">{battle.name || battle.scenario_name || 'Untitled battle'}</div>
-                        <div className="mt-1 text-xs text-[#a89d80]">{formatDate(battle.created_at)}</div>
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <div>
-                    <div className="font-serif text-2xl text-[#f3e6c8]">No battles yet</div>
-                    <p className="mt-3 max-w-xs text-sm leading-6 text-[#cfc4a5]">Once you record a battle, it will appear here.</p>
-                    <button type="button" onClick={() => setActiveTab('battles')} className="mt-5 rounded-[10px] border border-emerald-800 bg-emerald-950/38 px-5 py-3 text-sm text-[#ead89d]">
-                      Record Battle
+          <DashboardPanel className="relative overflow-hidden">
+            <img
+              src={battlesBg}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
+              draggable={false}
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(3,7,6,0.18),rgba(3,7,6,0.28),rgba(3,7,6,0.5))]" />
+            <div className="relative flex items-center gap-3 border-b border-[#27332a]/90 px-5 py-4 text-xs font-semibold uppercase tracking-[0.22em] text-[#ddc47f]">
+              <Swords size={17} className="text-[#d5ad52]" />
+              Recent Battles
+            </div>
+            <div className="relative grid min-h-[280px] place-items-center p-6 text-center">
+              {(data?.battles ?? []).length ? (
+                <div className="w-full space-y-3">
+                  {data.battles.slice(0, 4).map((battle) => (
+                    <button
+                      key={battle.id}
+                      type="button"
+                      onClick={() => setActiveTab('battles')}
+                      className="w-full rounded-[12px] border border-[#3b4538] bg-black/18 px-4 py-3 text-left backdrop-blur-[1px]"
+                    >
+                      <div className="text-[#f3e6c8]">{battle.name || battle.scenario_name || 'Untitled battle'}</div>
+                      <div className="mt-1 text-xs text-[#a89d80]">{formatDate(battle.created_at)}</div>
                     </button>
-                  </div>
-                )}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <div>
+                  <div className="font-serif text-2xl text-[#f3e6c8]">No battles yet</div>
+                  <p className="mt-3 max-w-xs text-sm leading-6 text-[#cfc4a5]">Once you record a battle, it will appear here.</p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('battles')}
+                    className="mt-5 rounded-[10px] border border-emerald-800 bg-emerald-950/38 px-5 py-3 text-sm text-[#ead89d]"
+                  >
+                    Record Battle
+                  </button>
+                </div>
+              )}
             </div>
           </DashboardPanel>
         </div>
@@ -546,7 +579,14 @@ export default function AccountPage({ session }) {
             <button
               key={id}
               type="button"
-              onClick={() => setActiveTab(id)}
+              onClick={() => {
+                if (id === 'home') {
+                  navigateTo(ROUTES.HOME)
+                  return
+                }
+
+                setActiveTab(id)
+              }}
               className={`flex w-full items-center gap-4 rounded-[10px] px-4 py-3 text-left text-[15px] transition ${
                 activeTab === id
                   ? 'border border-[#6f5b2c] bg-[linear-gradient(180deg,rgba(62,57,28,0.58),rgba(21,29,18,0.9))] text-[#f1d36e]'
@@ -641,13 +681,13 @@ export default function AccountPage({ session }) {
         <div className="px-5 py-5 xl:px-7">
           <section className="relative overflow-hidden rounded-[22px] border border-[#2e3b34] bg-[#08120f] p-6 shadow-[0_30px_80px_-46px_rgba(0,0,0,0.95)] lg:p-8">
             <img
-              src={baseModelsHeader}
+              src={armiesBg}
               alt=""
               aria-hidden
-              className="absolute inset-0 h-full w-full object-cover opacity-40"
+              className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
               draggable={false}
             />
-            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,10,8,0.98)_0%,rgba(6,13,11,0.84)_45%,rgba(6,13,11,0.38)_100%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,10,8,0.92)_0%,rgba(6,13,11,0.68)_44%,rgba(6,13,11,0.18)_100%)]" />
             <div className="relative grid gap-6 lg:grid-cols-[160px_minmax(0,1fr)_230px] lg:items-center">
               <div className="mx-auto grid h-36 w-36 place-items-center rounded-full border-2 border-[#af8e42] bg-[radial-gradient(circle,#163d2e,#06100c)] p-4 shadow-[0_0_0_8px_rgba(175,142,66,0.12)] lg:mx-0">
                 <img src={appIcon} alt="" className="h-full w-full rounded-full object-cover" draggable={false} />
