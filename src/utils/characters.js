@@ -2,6 +2,29 @@ function asArray(value) {
   return Array.isArray(value) ? value : []
 }
 
+function baseName(value) {
+  return String(value || '')
+    .split(/[?#]/)[0]
+    .split('/')
+    .pop()
+    ?.trim() || ''
+}
+
+function withoutExtension(value) {
+  return value.replace(/\.[a-z0-9]+$/i, '')
+}
+
+function firstString(object, keys) {
+  for (const key of keys) {
+    const value = object?.[key]
+    if (typeof value === 'string' && value.trim()) {
+      return value.trim()
+    }
+  }
+
+  return ''
+}
+
 function valueFrom(object, keys) {
   for (const key of keys) {
     if (object?.[key] !== undefined && object?.[key] !== null && object?.[key] !== '') {
@@ -169,12 +192,36 @@ export function buildImageUrlMap(items) {
   const map = new Map()
 
   asArray(items).forEach((item) => {
-    if (!item?.url) return
+    const imageUrl = firstString(item, [
+      'url',
+      'signedUrl',
+      'signed_url',
+      'href',
+      'downloadUrl',
+      'download_url',
+      'presignedUrl',
+      'presigned_url',
+      'publicUrl',
+      'public_url',
+    ])
+    if (!imageUrl) return
 
-    const rawName = String(item.name || '')
-    const keys = [rawName, toSlug(rawName)]
+    const rawName = firstString(item, [
+      'name',
+      'key',
+      'path',
+      'fileName',
+      'file_name',
+      'filename',
+      'objectKey',
+      'object_key',
+      'url',
+    ])
+    const shortName = baseName(rawName)
+    const shortNameWithoutExt = withoutExtension(shortName)
+    const keys = [rawName, toSlug(rawName), shortName, toSlug(shortName), shortNameWithoutExt, toSlug(shortNameWithoutExt)]
     keys.forEach((key) => {
-      if (key) map.set(key, item.url)
+      if (key) map.set(key, imageUrl)
     })
   })
 

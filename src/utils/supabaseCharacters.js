@@ -5,6 +5,67 @@ function toSlug(value) {
     .replace(/^-+|-+$/g, '')
 }
 
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '')
+
+function baseName(value) {
+  return String(value || '')
+    .split(/[?#]/)[0]
+    .split('/')
+    .pop()
+    ?.trim() || ''
+}
+
+function withoutExtension(value) {
+  return value.replace(/\.[a-z0-9]+$/i, '')
+}
+
+function unique(values) {
+  return [...new Set(values.filter(Boolean))]
+}
+
+function normalizePotentialImageUrls(rawValue) {
+  const raw = String(rawValue || '').trim()
+  if (!raw) return []
+
+  if (/^https?:\/\//i.test(raw) || raw.startsWith('data:') || raw.startsWith('blob:')) {
+    return [raw]
+  }
+
+  const cleaned = raw.replace(/^\/+/, '')
+  const candidates = [raw]
+
+  if (supabaseUrl) {
+    if (cleaned.startsWith('storage/v1/object/')) {
+      candidates.push(`${supabaseUrl}/${cleaned}`)
+    } else if (cleaned.startsWith('public/')) {
+      candidates.push(`${supabaseUrl}/storage/v1/object/${cleaned}`)
+    } else if (cleaned.includes('/')) {
+      candidates.push(`${supabaseUrl}/storage/v1/object/public/${cleaned}`)
+    }
+  }
+
+  return unique(candidates)
+}
+
+function lookupKeys(character) {
+  const rawImageBase = baseName(character?.imageUrl || character?.image_url)
+  const fileNameBase = baseName(character?.fileName || character?.file_name)
+  const name = character?.name
+  const nameSlug = character?.nameSlug || toSlug(name)
+
+  return unique([
+    character?.id,
+    nameSlug,
+    name,
+    toSlug(name),
+    character?.fileName || character?.file_name,
+    fileNameBase,
+    withoutExtension(fileNameBase),
+    rawImageBase,
+    withoutExtension(rawImageBase),
+  ])
+}
+
 function numericPair(primary, secondary) {
   if (primary === null || primary === undefined) return '-'
   if (!secondary || secondary === primary) return String(primary)
@@ -72,6 +133,7 @@ export function normalizeSupabaseCharacters(accountData) {
       isTerrifying: Boolean(character.is_always_terrifying),
       wargear: [...new Set(directWargear)],
       imageUrl: character.image_url,
+      fileName: character.file_name,
       raw: character,
       faction,
       powers,
@@ -90,9 +152,29 @@ export function buildSupabaseImageUrlMap(characters) {
 
   ;(characters ?? []).forEach((character) => {
     if (!character.imageUrl) return
-    map.set(character.id, character.imageUrl)
-    map.set(character.nameSlug, character.imageUrl)
+
+    lookupKeys(character).forEach((key) => {
+      map.set(key, character.imageUrl)
+    })
   })
 
   return map
+}
+
+export function resolveCharacterImageSources(character, imageUrls) {
+  const sources = [
+    ...normalizePotentialImageUrls(character?.imageUrl),
+    ...lookupKeys(character).flatMap((key) => normalizePotentialImageUrls(imageUrls?.get(key))),
+  ]
+
+  return unique(sources)
+}
+
+export function resolveEntityImageSources(entity, imageUrls) {
+  const sources = [
+    ...normalizePotentialImageUrls(entity?.imageUrl || entity?.image_url),
+    ...lookupKeys(entity).flatMap((key) => normalizePotentialImageUrls(imageUrls?.get(key))),
+  ]
+
+  return unique(sources)
 }

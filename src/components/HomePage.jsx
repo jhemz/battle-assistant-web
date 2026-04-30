@@ -3,23 +3,30 @@ import {
   Castle,
   ChevronRight,
   Cloud,
+  Crown,
   Crosshair,
+  Flame,
   LifeBuoy,
   Lock,
   MessagesSquare,
   PlayCircle,
   RefreshCw,
   Shield,
+  Swords,
+  Trophy,
   Users,
 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import appIcon from '../assets/appicon.png'
 import armiesImage from '../assets/armies_background.png'
 import battlesImage from '../assets/battles.png'
+import leaderboardBg from '../assets/contineu_game.png'
 import appStoreBadge from '../assets/download-on-the-app-store.svg'
 import heroBanner from '../assets/herBA.png'
 import macIphoneImage from '../assets/mac_iphone.png'
 import modelsImage from '../assets/base-models-header.png'
 import itemImage from '../assets/item.png'
+import { fetchKillCategoryLeaderboard, fetchLeaderboard } from '../services/leaderboardApi'
 import { navigateTo, ROUTES } from './account/accountFlow'
 import SiteNav from './SiteNav'
 
@@ -102,6 +109,21 @@ const trustItems = [
   },
 ]
 
+const LEADERBOARD_VIEWS = [
+  { key: 'overall', label: 'Top Commanders', kind: 'overall' },
+  { key: 'hobbit', label: 'Most Hobbits Killed', kind: 'category', categoryKey: 'species:hobbit' },
+  { key: 'orc', label: 'Most Orcs Killed', kind: 'category', categoryKey: 'species:orc' },
+  { key: 'elf', label: 'Most Elves Killed', kind: 'category', categoryKey: 'species:elf' },
+  { key: 'dwarf', label: 'Most Dwarves Killed', kind: 'category', categoryKey: 'species:dwarf' },
+  { key: 'uruk_hai', label: 'Most Uruk-hai Killed', kind: 'category', categoryKey: 'species:uruk-hai' },
+  { key: 'man', label: 'Most Men Killed', kind: 'category', categoryKey: 'species:man' },
+  { key: 'troll', label: 'Most Trolls Killed', kind: 'category', categoryKey: 'species:troll' },
+  { key: 'warg', label: 'Most Wargs Killed', kind: 'category', categoryKey: 'species:warg' },
+  { key: 'ent', label: 'Most Ents Killed', kind: 'category', categoryKey: 'species:ent' },
+  { key: 'eagle', label: 'Most Eagles Killed', kind: 'category', categoryKey: 'species:eagle' },
+  { key: 'hero_type', label: 'Most Heroes Killed', kind: 'category', categoryKey: 'type:hero' },
+]
+
 function HeroDevices() {
   return (
     <div className="relative mx-auto w-full max-w-[56rem] min-h-[360px] sm:min-h-[460px] lg:min-h-[640px]">
@@ -115,7 +137,145 @@ function HeroDevices() {
   )
 }
 
+function LeaderboardRow({ entry, rank, view }) {
+  const accent =
+    rank === 0
+      ? 'from-[#f2d28c] to-[#bc8a3d]'
+      : rank === 1
+        ? 'from-[#ddd7cb] to-[#8a8377]'
+        : rank === 2
+          ? 'from-[#d5a66d] to-[#8a5b31]'
+          : 'from-[#9eb184] to-[#4b5c42]'
+
+  return (
+    <div className="grid gap-4 rounded-[1.35rem] border border-[#735733] bg-[linear-gradient(180deg,rgba(15,23,22,0.98),rgba(9,15,15,0.98))] px-4 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center">
+      <div className="flex items-center gap-4">
+        <div className="relative">
+          <div className={`grid h-12 w-12 place-items-center overflow-hidden rounded-full bg-gradient-to-br ${accent} text-lg font-bold text-[#181109]`}>
+            {entry.avatar_url ? (
+              <img src={entry.avatar_url} alt="" className="h-full w-full object-cover" draggable={false} />
+            ) : (
+              rank + 1
+            )}
+          </div>
+          <div className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full border border-[#6d532d] bg-[#14110c] text-[11px] font-bold text-[#f0d58b]">
+            {rank + 1}
+          </div>
+        </div>
+        <div>
+          <div className="text-lg font-semibold text-[#f1e4c4]">{entry.display_name || entry.username}</div>
+          <div className="mt-1 text-xs uppercase tracking-[0.18em] text-[#b89358]">@{entry.username}</div>
+        </div>
+      </div>
+
+      {view.kind === 'overall' ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.16em] text-[#9f947c]">Wins</div>
+            <div className="mt-1 text-xl font-semibold text-[#f1d28b]">{entry.battles_won ?? 0}</div>
+          </div>
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.16em] text-[#9f947c]">Games</div>
+            <div className="mt-1 text-xl font-semibold text-[#e8e0cb]">{entry.battles_played ?? 0}</div>
+          </div>
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.16em] text-[#9f947c]">Win Rate</div>
+            <div className="mt-1 text-xl font-semibold text-[#9fd394]">{entry.win_rate ?? 0}%</div>
+          </div>
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.16em] text-[#9f947c]">Streak</div>
+            <div className="mt-1 text-xl font-semibold text-[#e4a06d]">{entry.longest_win_streak ?? 0}</div>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.16em] text-[#9f947c]">Category</div>
+            <div className="mt-1 text-xl font-semibold text-[#f1d28b]">{entry.category_name || view.label}</div>
+          </div>
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.16em] text-[#9f947c]">Kill Count</div>
+            <div className="mt-1 text-xl font-semibold text-[#e8e0cb]">{entry.total_kills ?? 0}</div>
+          </div>
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.16em] text-[#9f947c]">Board</div>
+            <div className="mt-1 text-xl font-semibold text-[#9fd394]">Specialist</div>
+          </div>
+        </div>
+      )}
+
+      <div className="flex items-center gap-5 text-sm text-[#cfc3aa]">
+        <div className="flex items-center gap-2">
+          <Swords size={16} className="text-[#d1af6d]" />
+          {entry.total_kills ?? entry.category_total_kills ?? 0} kills
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function HomePage({ session }) {
+  const [activeLeaderboardView, setActiveLeaderboardView] = useState('overall')
+  const [leaderboardState, setLeaderboardState] = useState({})
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadLeaderboard(viewKey) {
+      const view = LEADERBOARD_VIEWS.find((item) => item.key === viewKey) || LEADERBOARD_VIEWS[0]
+
+      setLeaderboardState((current) => ({
+        ...current,
+        [view.key]: {
+          status: 'loading',
+          rows: current[view.key]?.rows ?? [],
+          error: '',
+        },
+      }))
+
+      try {
+        const rows =
+          view.kind === 'overall'
+            ? await fetchLeaderboard(10)
+            : await fetchKillCategoryLeaderboard(view.categoryKey, 10)
+
+        if (!cancelled) {
+          setLeaderboardState((current) => ({
+            ...current,
+            [view.key]: {
+              status: 'ready',
+              rows,
+              error: '',
+            },
+          }))
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setLeaderboardState((current) => ({
+            ...current,
+            [view.key]: {
+              status: 'error',
+              rows: [],
+              error: error.message || 'Leaderboard could not be loaded.',
+            },
+          }))
+        }
+      }
+    }
+
+    loadLeaderboard(activeLeaderboardView)
+
+    return () => {
+      cancelled = true
+    }
+  }, [activeLeaderboardView])
+
+  const currentLeaderboard = leaderboardState[activeLeaderboardView] ?? {
+    status: 'loading',
+    rows: [],
+    error: '',
+  }
+
   return (
     <div className="min-h-screen bg-[#07100f] text-[#f2ead8]">
       <SiteNav session={session} />
@@ -254,6 +414,97 @@ export default function HomePage({ session }) {
                   className={`h-2.5 w-2.5 rounded-full ${dot === 0 ? 'bg-[#d7b16c]' : 'bg-[#d7b16c]/45'}`}
                 />
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="leaderboard" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-[2rem] border border-[#6c5330] shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)]">
+            <img
+              src={leaderboardBg}
+              alt=""
+              aria-hidden
+              className="absolute inset-0 h-full w-full object-cover"
+              draggable={false}
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,12,12,0.74),rgba(6,10,10,0.9),rgba(5,8,8,0.94))]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_14%,rgba(235,197,126,0.2),transparent_24%),linear-gradient(90deg,rgba(5,8,8,0.84),rgba(5,8,8,0.36),rgba(5,8,8,0.8))]" />
+
+            <div className="relative p-6 sm:p-8">
+              <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Commander Leaderboard</div>
+                <div className="mt-3 font-serif text-4xl uppercase tracking-[0.05em] text-[#f2e3bf]">Top commanders right now</div>
+                <p className="mt-3 max-w-2xl text-sm leading-7 text-[#c9bfac]">
+                  Ranked by wins first, then streaks and total kills. The new specialist boards also let you spotlight category-specific takedown leaders when kill-category stats are available.
+                </p>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-[1.2rem] border border-[#745632] bg-[linear-gradient(180deg,rgba(16,25,24,0.98),rgba(9,15,15,0.98))] px-4 py-4">
+                  <div className="flex items-center gap-2 text-[#e0b96f]">
+                    <Trophy size={17} />
+                    <span className="text-[11px] uppercase tracking-[0.18em]">Win Focused</span>
+                  </div>
+                  <div className="mt-3 text-sm leading-6 text-[#cdc3b1]">Primary ranking is based on battles won.</div>
+                </div>
+                <div className="rounded-[1.2rem] border border-[#745632] bg-[linear-gradient(180deg,rgba(16,25,24,0.98),rgba(9,15,15,0.98))] px-4 py-4">
+                  <div className="flex items-center gap-2 text-[#e0b96f]">
+                    <Flame size={17} />
+                    <span className="text-[11px] uppercase tracking-[0.18em]">Hot Streaks</span>
+                  </div>
+                  <div className="mt-3 text-sm leading-6 text-[#cdc3b1]">Longest streaks break ties between top players.</div>
+                </div>
+                <div className="rounded-[1.2rem] border border-[#745632] bg-[linear-gradient(180deg,rgba(16,25,24,0.98),rgba(9,15,15,0.98))] px-4 py-4">
+                  <div className="flex items-center gap-2 text-[#e0b96f]">
+                    <Crown size={17} />
+                    <span className="text-[11px] uppercase tracking-[0.18em]">Public Standings</span>
+                  </div>
+                  <div className="mt-3 text-sm leading-6 text-[#cdc3b1]">Visible to signed-in users and visitors alike.</div>
+                </div>
+              </div>
+              </div>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                {LEADERBOARD_VIEWS.map((view) => (
+                  <button
+                    key={view.key}
+                    type="button"
+                    onClick={() => setActiveLeaderboardView(view.key)}
+                    className={`rounded-full border px-4 py-2 text-sm font-semibold uppercase tracking-[0.12em] backdrop-blur-sm transition ${
+                      activeLeaderboardView === view.key
+                        ? 'border-[#d6ad5c] bg-[linear-gradient(180deg,#d8b65c,#bd9141)] text-[#181109]'
+                        : 'border-[#745632] bg-black/28 text-[#ecdab3] hover:bg-black/38'
+                    }`}
+                  >
+                    {view.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-8 space-y-3">
+                {currentLeaderboard.status === 'loading' && (
+                  <div className="rounded-[1.35rem] border border-[#735733] bg-[linear-gradient(180deg,rgba(15,23,22,0.94),rgba(9,15,15,0.94))] px-5 py-6 text-sm text-[#cfc3aa] backdrop-blur-[2px]">
+                    Loading leaderboard...
+                  </div>
+                )}
+
+                {currentLeaderboard.status === 'error' && (
+                  <div className="rounded-[1.35rem] border border-[#735733] bg-[linear-gradient(180deg,rgba(15,23,22,0.94),rgba(9,15,15,0.94))] px-5 py-6 text-sm text-[#d9b4a8] backdrop-blur-[2px]">
+                    {currentLeaderboard.error}
+                  </div>
+                )}
+
+                {currentLeaderboard.status === 'ready' && currentLeaderboard.rows.length === 0 && (
+                  <div className="rounded-[1.35rem] border border-[#735733] bg-[linear-gradient(180deg,rgba(15,23,22,0.94),rgba(9,15,15,0.94))] px-5 py-6 text-sm text-[#cfc3aa] backdrop-blur-[2px]">
+                    No leaderboard entries yet for this board.
+                  </div>
+                )}
+
+                {currentLeaderboard.rows.map((entry, index) => (
+                  <LeaderboardRow key={entry.user_id} entry={entry} rank={index} view={LEADERBOARD_VIEWS.find((item) => item.key === activeLeaderboardView) || LEADERBOARD_VIEWS[0]} />
+                ))}
+              </div>
             </div>
           </div>
         </section>

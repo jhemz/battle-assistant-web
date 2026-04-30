@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { attachAccountIndexes, fetchAccountData } from '../services/accountDataApi'
+import { fetchCharacterImageList } from '../services/backupApi'
+import { buildImageUrlMap } from '../utils/characters'
 import { buildSupabaseImageUrlMap, normalizeSupabaseCharacters } from '../utils/supabaseCharacters'
 
 const CACHE_TTL_MS = 1000 * 60 * 5
@@ -46,6 +48,7 @@ export function useAccountData(session) {
   const [state, setState] = useState({
     status: session?.user ? 'loading' : 'idle',
     data: null,
+    imageItems: [],
     error: '',
     source: 'network',
     isRefreshing: false,
@@ -58,6 +61,7 @@ export function useAccountData(session) {
       setState({
         status: 'idle',
         data: null,
+        imageItems: [],
         error: '',
         source: 'network',
         isRefreshing: false,
@@ -79,12 +83,14 @@ export function useAccountData(session) {
     async function load() {
       try {
         const data = await fetchAccountData(userId)
+        const imageItems = await fetchCharacterImageList().catch(() => [])
         writeCache(userId, data)
 
         if (!cancelled) {
           setState({
             status: 'ready',
             data,
+            imageItems,
             error: '',
             source: 'network',
             isRefreshing: false,
@@ -110,7 +116,16 @@ export function useAccountData(session) {
   }, [userId])
 
   const characters = useMemo(() => normalizeSupabaseCharacters(state.data), [state.data])
-  const imageUrls = useMemo(() => buildSupabaseImageUrlMap(characters), [characters])
+  const imageUrls = useMemo(() => {
+    const merged = new Map()
+    const backupUrls = buildImageUrlMap(state.imageItems)
+    const supabaseUrls = buildSupabaseImageUrlMap(characters)
+
+    backupUrls.forEach((value, key) => merged.set(key, value))
+    supabaseUrls.forEach((value, key) => merged.set(key, value))
+
+    return merged
+  }, [characters, state.imageItems])
 
   return {
     ...state,

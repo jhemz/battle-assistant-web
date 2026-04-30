@@ -5,6 +5,7 @@ import { navigateTo, ROUTES, signOut } from './account/accountFlow'
 const navLinks = [
   { label: 'Features', href: '#features' },
   { label: 'Showcase', href: '#showcase' },
+  { label: 'Leaderboards', href: '#leaderboard' },
   { label: 'Support', href: '#support' },
 ]
 

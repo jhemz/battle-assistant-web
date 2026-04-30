@@ -30,45 +30,45 @@ import { useState } from 'react'
 import appIcon from '../assets/appicon.png'
 import armiesBg from '../assets/armies_background.png'
 import battlesBg from '../assets/battles.png'
+import defeatedIcon from '../assets/dice_exact/defeated.png'
 import appStoreBadge from '../assets/download-on-the-app-store.svg'
 import CharacterDetailModal from './CharacterDetailModal'
 import CharacterTable from './CharacterTable'
 import AccountShell from './account/AccountShell'
 import { navigateTo, ROUTES, signOut } from './account/accountFlow'
 import { useAccountData } from '../hooks/useAccountData'
+import { resolveEntityImageSources } from '../utils/supabaseCharacters'
 
 const COMMAND_STATS = [
-  ['Battles played', 'battles_played', Swords, 'from-emerald-950/80 to-emerald-900/20'],
-  ['Battles won', 'battles_won', Trophy, 'from-yellow-950/70 to-yellow-900/10'],
-  ['Battles lost', 'battles_lost', Flag, 'from-red-950/60 to-red-900/10'],
+  ['Games played', 'battles_played', Swords, 'from-emerald-950/80 to-emerald-900/20'],
+  ['Games won', 'battles_won', Trophy, 'from-yellow-950/70 to-yellow-900/10'],
+  ['Games lost', 'battles_lost', Flag, 'from-red-950/60 to-red-900/10'],
   ['Total kills', 'total_kills', SkullIcon, 'from-indigo-950/60 to-indigo-900/10'],
   ['Total deaths', 'total_deaths', GraveIcon, 'from-stone-950/80 to-stone-900/20'],
   ['Best streak', 'longest_win_streak', Flame, 'from-orange-950/60 to-orange-900/10'],
 ]
 
 const COLLECTION_TILES = [
-  ['Characters', 'characters', UserCircle2, 'characters'],
+  ['Base Models', 'characters', UserCircle2, 'characters'],
   ['Armies', 'armies', Users, 'armies'],
   ['Factions', 'factions', Flag, 'factions'],
-  ['Army Units', 'armyUnits', Shield, 'armies'],
-  ['Battle Sides', 'battleSides', Swords, 'battles'],
+  ['Army Characters', 'armyUnits', Shield, 'armies'],
+  ['Game Armies', 'battleSides', Swords, 'battles'],
   ['Powers', 'powers', WandSparkles, 'powers'],
   ['Wargear', 'wargear', ScrollText, 'wargear'],
   ['Weapons', 'weapons', Swords, 'wargear'],
-  ['Base Models', 'characters', Crown, 'base-models'],
 ]
 
 const SIDEBAR_ITEMS = [
   ['home', 'Home', Home],
   ['dashboard', 'Dashboard', BookOpen],
-  ['characters', 'Characters', UserCircle2],
+  ['characters', 'Base Models', UserCircle2],
   ['armies', 'Armies', Users],
   ['factions', 'Factions', Flag],
-  ['battles', 'Battles', Swords],
-  ['battle-history', 'Battle History', History],
+  ['battles', 'Games', Swords],
+  ['battle-history', 'Game History', History],
   ['powers', 'Powers & Magic', WandSparkles],
   ['wargear', 'Wargear', ScrollText],
-  ['base-models', 'Base Models', Crown],
   ['media', 'Media Library', Library],
   ['account-sync', 'Account & Sync', Cloud],
   ['settings', 'Settings', Settings],
@@ -90,6 +90,16 @@ function formatDate(value, options = { day: 'numeric', month: 'short', year: 'nu
 function formatTime(value) {
   if (!value) return ''
   return new Date(value).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+}
+
+function formatPercent(value) {
+  if (!Number.isFinite(value)) return '0%'
+  return `${Math.round(value)}%`
+}
+
+function phaseLabel(value) {
+  const labels = ['Priority', 'Move', 'Shoot', 'Fight', 'End']
+  return labels[value] || `Phase ${value ?? 0}`
 }
 
 function DashboardPanel({ children, className = '' }) {
@@ -217,9 +227,42 @@ function ImageRecordCard({ title, meta, body, image }) {
   )
 }
 
+function SummaryPill({ label, value, tone = 'text-[#f3ecd4]' }) {
+  return (
+    <div className="rounded-[12px] border border-[#313a30] bg-[linear-gradient(180deg,rgba(12,24,20,0.86),rgba(7,15,13,0.92))] px-4 py-3">
+      <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#d6b56e]">{label}</div>
+      <div className={`mt-2 font-serif text-3xl ${tone}`}>{value}</div>
+    </div>
+  )
+}
+
+function Portrait({ sources, alt }) {
+  const [index, setIndex] = useState(0)
+  const src = sources?.[index] || appIcon
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className="h-full w-full rounded-full object-cover"
+      draggable={false}
+      onError={() => {
+        if (!sources?.length) return
+        if (index < sources.length - 1) {
+          setIndex(index + 1)
+        } else {
+          setIndex(sources.length)
+        }
+      }}
+    />
+  )
+}
+
 export default function AccountPage({ session }) {
   const accountState = useAccountData(session)
   const [selectedCharacter, setSelectedCharacter] = useState(null)
+  const [selectedArmyId, setSelectedArmyId] = useState(null)
+  const [selectedGameId, setSelectedGameId] = useState(null)
   const [activeTab, setActiveTab] = useState('dashboard')
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
@@ -239,6 +282,9 @@ export default function AccountPage({ session }) {
 
   function handleSidebarAction(id) {
     setMobileNavOpen(false)
+    setSelectedCharacter(null)
+    setSelectedArmyId(null)
+    setSelectedGameId(null)
 
     if (id === 'home') {
       navigateTo(ROUTES.HOME)
@@ -248,18 +294,293 @@ export default function AccountPage({ session }) {
     setActiveTab(id)
   }
 
-  function renderCharacterPage(title = 'Characters') {
+  function renderCharacterPage(title = 'Base Models') {
+    const detailCharacter = selectedCharacter || accountState.characters[0] || null
+
     return (
       <div className="space-y-5">
         <DashboardPanel className="p-5">
           <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#ddc47f]">{title}</div>
-          <p className="mt-2 text-sm text-[#cfc4a5]">Select a character to inspect stats, powers, wargear, weapons, army usage, and battle history.</p>
+          <p className="mt-2 text-sm text-[#cfc4a5]">
+            Browse your base models, then drill into one to inspect stats, powers, wargear, army usage, and game history.
+          </p>
         </DashboardPanel>
-        <CharacterTable
-          characters={accountState.characters}
-          imageUrls={accountState.imageUrls}
-          onCharacterSelect={setSelectedCharacter}
+
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,0.95fr)_minmax(380px,0.85fr)] xl:items-start">
+          <div className={selectedCharacter ? 'hidden xl:block' : ''}>
+            <CharacterTable
+              characters={accountState.characters}
+              imageUrls={accountState.imageUrls}
+              onCharacterSelect={setSelectedCharacter}
+              selectedCharacterId={detailCharacter?.id ?? null}
+            />
+          </div>
+
+          <div className={selectedCharacter ? 'block' : 'hidden xl:block'}>
+            {detailCharacter ? (
+              <CharacterDetailModal
+                character={detailCharacter}
+                imageUrls={accountState.imageUrls}
+                onBack={() => setSelectedCharacter(null)}
+              />
+            ) : (
+              <EmptyPanel title="Base Model Detail">
+                Select a character to inspect its full profile.
+              </EmptyPanel>
+            )}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  function openGame(gameId) {
+    setSelectedGameId(gameId)
+  }
+
+  function openArmy(armyId) {
+    setSelectedArmyId(armyId)
+  }
+
+  function renderArmyDetail() {
+    const indexes = data?.indexes
+    const armies = data?.armies ?? []
+    const army = armies.find((item) => item.id === selectedArmyId) || armies[0]
+
+    if (!army) {
+      return (
+        <EmptyPanel title="Army Detail">
+          Select an army to inspect its roster and points breakdown.
+        </EmptyPanel>
+      )
+    }
+
+    const units = [...(indexes?.armyUnitsByArmyId?.get(army.id) ?? [])].sort((a, b) => a.name.localeCompare(b.name))
+    const totalCount = units.length
+    const totalPoints = units.reduce((sum, unit) => sum + (unit.points ?? 0), 0)
+    const heroes = units.filter((unit) => unit.is_hero).length
+    const warriors = totalCount - heroes
+    const mounted = units.filter((unit) => unit.use_mount || unit.is_mount).length
+
+    return (
+      <div className="space-y-5">
+        <DashboardPanel className="relative overflow-hidden">
+          <img src={armiesBg} alt="" className="absolute inset-0 h-full w-full object-cover opacity-100" draggable={false} />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,10,8,0.88),rgba(4,10,8,0.74),rgba(4,10,8,0.82))]" />
+          <div className="relative p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#ddc47f]">Army Detail</div>
+                <div className="mt-3 font-serif text-4xl text-[#f4ecd3]">{army.name || 'Untitled army'}</div>
+                <div className="mt-3 text-sm uppercase tracking-[0.18em] text-[#d6b56e]">
+                  {[army.is_goodies ? 'Good side' : 'Bad side', formatDate(army.created_at), formatTime(army.updated_at)].filter(Boolean).join(' • ')}
+                </div>
+                {army.description && <p className="mt-4 max-w-3xl text-sm leading-6 text-[#cfc4a5]">{army.description}</p>}
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedArmyId(null)}
+                className="rounded-[10px] border border-[#806b38] bg-black/22 px-4 py-3 text-sm font-semibold text-[#e9d38b] transition hover:bg-black/35"
+              >
+                Back to armies
+              </button>
+            </div>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <SummaryPill label="Models" value={totalCount} />
+              <SummaryPill label="Points" value={totalPoints} />
+              <SummaryPill label="Heroes" value={heroes} />
+              <SummaryPill label="Warriors" value={warriors} />
+            </div>
+          </div>
+        </DashboardPanel>
+
+        <DashboardPanel className="p-5">
+          <PanelTitle icon={Users}>Roster Summary</PanelTitle>
+          <div className="grid gap-3 pt-5 sm:grid-cols-2 xl:grid-cols-4">
+            <RecordCard title="Mounted Models" body={mounted ? `${mounted} mounted model${mounted === 1 ? '' : 's'}.` : 'No mounted models recorded.'} />
+            <RecordCard title="Leaders" body={heroes ? `${heroes} hero model${heroes === 1 ? '' : 's'} in this roster.` : 'No heroes recorded.'} />
+            <RecordCard title="Availability" body={units.some((unit) => unit.is_available === false) ? 'Some models are marked unavailable.' : 'All listed models are currently available.'} />
+            <RecordCard title="Roster Source" body={army.base_army_id ? 'Built from a base army template.' : 'Custom roster.'} />
+          </div>
+        </DashboardPanel>
+
+        <SimpleRecordList
+          title="Army Characters"
+          icon={Shield}
+          rows={units}
+          empty="No army characters yet."
+          renderRow={(unit) => (
+            <ImageRecordCard
+              key={unit.id}
+              title={unit.name || (unit.is_leader ? 'Leader character' : 'Army character')}
+              meta={[`${unit.points ?? 0} pts`, unit.is_hero ? 'Hero' : 'Warrior', unit.use_mount ? 'Mounted' : null].filter(Boolean).join(' • ')}
+              body={unit.notes || unit.description || 'No notes recorded.'}
+              image={armiesBg}
+            />
+          )}
         />
+      </div>
+    )
+  }
+
+  function renderGameDetail() {
+    const indexes = data?.indexes
+    const games = data?.battles ?? []
+    const game = games.find((item) => item.id === selectedGameId) || games[0]
+
+    if (!game) {
+      return (
+        <EmptyPanel title="Game Detail">
+          Select a game to inspect its teams, remaining strength, and defeated models.
+        </EmptyPanel>
+      )
+    }
+
+    const gameArmies = indexes?.gameArmiesByGameId?.get(game.id) ?? []
+    const charactersByArmyId = indexes?.gameCharactersByArmyId ?? new Map()
+    const totalCharacters = gameArmies.reduce((sum, army) => sum + (charactersByArmyId.get(army.id)?.length ?? 0), 0)
+    const totalDefeated = gameArmies.reduce(
+      (sum, army) => sum + (charactersByArmyId.get(army.id)?.filter((item) => item.defeated).length ?? 0),
+      0,
+    )
+
+    const armyCards = [...gameArmies]
+      .sort((a, b) => (a.team_slot ?? 0) - (b.team_slot ?? 0))
+      .map((army) => {
+        const characters = [...(charactersByArmyId.get(army.id) ?? [])].sort((a, b) => a.name.localeCompare(b.name))
+        const totalCount = characters.length
+        const defeatedCount = characters.filter((item) => item.defeated).length
+        const activeCount = totalCount - defeatedCount
+        const totalPoints = characters.reduce((sum, item) => sum + (item.points ?? 0), 0)
+        const activePoints = characters
+          .filter((item) => !item.defeated)
+          .reduce((sum, item) => sum + (item.points ?? 0), 0)
+        const percentageLeft = totalPoints > 0 ? (activePoints / totalPoints) * 100 : activeCount > 0 ? 100 : 0
+
+        return {
+          army,
+          characters,
+          totalCount,
+          defeatedCount,
+          activeCount,
+          totalPoints,
+          activePoints,
+          percentageLeft,
+        }
+      })
+
+    return (
+      <div className="space-y-5">
+        <DashboardPanel className="relative overflow-hidden">
+          <img src={battlesBg} alt="" className="absolute inset-0 h-full w-full object-cover opacity-100" draggable={false} />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,10,8,0.88),rgba(4,10,8,0.74),rgba(4,10,8,0.82))]" />
+          <div className="relative p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#ddc47f]">Game Detail</div>
+                <div className="mt-3 font-serif text-4xl text-[#f4ecd3]">{game.name || 'Untitled game'}</div>
+                <div className="mt-3 text-sm uppercase tracking-[0.18em] text-[#d6b56e]">
+                  {[game.mode || 'Mode', formatDate(game.created_at), formatTime(game.updated_at)].filter(Boolean).join(' • ')}
+                </div>
+                {game.description && <p className="mt-4 max-w-3xl text-sm leading-6 text-[#cfc4a5]">{game.description}</p>}
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedGameId(null)}
+                className="rounded-[10px] border border-[#806b38] bg-black/22 px-4 py-3 text-sm font-semibold text-[#e9d38b] transition hover:bg-black/35"
+              >
+                Back to games
+              </button>
+            </div>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <SummaryPill label="Turn" value={game.turn_number ?? 1} />
+              <SummaryPill label="Phase" value={phaseLabel(game.phase)} />
+              <SummaryPill label="Started" value={game.is_started ? 'Yes' : 'No'} />
+              <SummaryPill label="Models" value={totalCharacters} />
+              <SummaryPill label="Defeated" value={totalDefeated} tone="text-[#e5a198]" />
+            </div>
+          </div>
+        </DashboardPanel>
+
+        <DashboardPanel className="p-5">
+          <PanelTitle icon={BookOpen}>Game State</PanelTitle>
+          <div className="grid gap-3 pt-5 sm:grid-cols-2 xl:grid-cols-4">
+            <RecordCard title="Priority" body={game.priority_decided ? (game.goodie_has_priority ? 'Good side has priority.' : 'Bad side has priority.') : 'Priority has not been decided yet.'} />
+            <RecordCard title="Current Turn" body={game.is_goodies_turn ? 'Good side is currently taking its turn.' : 'Bad side is currently taking its turn.'} />
+            <RecordCard title="Team Presence" body={`Player 1 ${game.player1_present ? 'present' : 'absent'} • Player 2 ${game.player2_present ? 'present' : 'absent'}`} />
+            <RecordCard title="Players" body={[game.player1_user_name, game.player2_user_name].filter(Boolean).join(' vs ') || 'No player names recorded.'} />
+          </div>
+        </DashboardPanel>
+
+        <div className="grid gap-5 xl:grid-cols-2">
+          {armyCards.map(({ army, characters, totalCount, defeatedCount, activeCount, totalPoints, activePoints, percentageLeft }) => (
+            <DashboardPanel key={army.id} className="overflow-hidden">
+              <div className="border-b border-[#27332a] px-5 py-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d6b56e]">Team {army.team_slot}</div>
+                    <div className="mt-1 font-serif text-3xl text-[#f4ecd3]">{army.name || `Team ${army.team_slot}`}</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-xs uppercase tracking-[0.18em] text-[#a89d80]">Army Left</div>
+                    <div className="font-serif text-3xl text-[#f0d58b]">{formatPercent(percentageLeft)}</div>
+                  </div>
+                </div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-4">
+                  <SummaryPill label="Active" value={activeCount} tone="text-[#a9e3a0]" />
+                  <SummaryPill label="Defeated" value={defeatedCount} tone="text-[#e5a198]" />
+                  <SummaryPill label="Points Left" value={activePoints} />
+                  <SummaryPill label="Total Points" value={totalPoints} />
+                </div>
+                <div className="mt-4 h-3 overflow-hidden rounded-full border border-[#4f4427] bg-black/30">
+                  <div className="h-full bg-[linear-gradient(90deg,#d8b65c,#8e6e33)]" style={{ width: `${Math.max(0, Math.min(100, percentageLeft))}%` }} />
+                </div>
+                <div className="mt-2 text-xs text-[#a89d80]">{activeCount} of {totalCount} models still in play</div>
+              </div>
+
+              <div className="space-y-3 p-5">
+                {characters.length ? (
+                  characters.map((character) => {
+                    const sources = resolveEntityImageSources(character, accountState.imageUrls)
+
+                    return (
+                      <div key={character.id} className="flex items-center gap-4 rounded-[14px] border border-[#313a30] bg-[linear-gradient(180deg,rgba(12,24,20,0.86),rgba(7,15,13,0.92))] p-4">
+                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[#a87a31] bg-white p-[2px]">
+                          <Portrait sources={sources} alt={character.name} />
+                          {character.defeated && (
+                            <img
+                              src={defeatedIcon}
+                              alt="Defeated"
+                              className="absolute -bottom-1 -right-1 h-7 w-7 rounded-full border border-[#6f552b] bg-black/70"
+                              draggable={false}
+                            />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-lg font-semibold text-[#f3e6c8]">{character.name}</div>
+                          <div className="mt-1 text-xs uppercase tracking-[0.16em] text-[#d6b56e]">
+                            {[`${character.points ?? 0} pts`, character.is_hero ? 'Hero' : 'Warrior', character.use_mount ? 'Mounted' : null]
+                              .filter(Boolean)
+                              .join(' • ')}
+                          </div>
+                          <div className="mt-2 text-sm text-[#cfc4a5]">
+                            {character.defeated
+                              ? 'Defeated'
+                              : `${character.current_wounds_taken ?? 0} wounds taken • ${character.might ?? 0}M ${character.will ?? 0}W ${character.fate ?? 0}F`}
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })
+                ) : (
+                  <p className="text-sm text-[#cfc4a5]">No game characters recorded for this team yet.</p>
+                )}
+              </div>
+            </DashboardPanel>
+          ))}
+        </div>
       </div>
     )
   }
@@ -269,44 +590,28 @@ export default function AccountPage({ session }) {
 
     switch (activeTab) {
       case 'characters':
-        return renderCharacterPage('Characters')
-      case 'base-models':
         return renderCharacterPage('Base Models')
       case 'armies':
-        return (
-          <div className="space-y-5">
+        return selectedArmyId
+          ? renderArmyDetail()
+          : (
             <SimpleRecordList
               title="Armies"
               icon={Users}
               rows={data?.armies ?? []}
               empty="No armies yet."
               renderRow={(army) => (
-                <ImageRecordCard
-                  key={army.id}
-                  title={army.name}
-                  meta={`${army.points_limit ?? 'Open'} pts`}
-                  body={army.description || 'No description recorded.'}
-                  image={armiesBg}
-                />
+                <button key={army.id} type="button" onClick={() => openArmy(army.id)} className="block w-full text-left">
+                  <ImageRecordCard
+                    title={army.name}
+                    meta={`${army.points_limit ?? 'Open'} pts`}
+                    body={army.description || 'Tap to view this army roster.'}
+                    image={armiesBg}
+                  />
+                </button>
               )}
             />
-            <SimpleRecordList
-              title="Army Units"
-              icon={Shield}
-              rows={data?.armyUnits ?? []}
-              empty="No army units yet."
-              renderRow={(unit) => (
-                <ImageRecordCard
-                  key={unit.id}
-                  title={unit.is_leader ? 'Leader unit' : 'Army unit'}
-                  meta={`Quantity ${unit.quantity}`}
-                  body={unit.notes || 'No notes recorded.'}
-                  image={armiesBg}
-                />
-              )}
-            />
-          </div>
-        )
+          )
       case 'factions':
         return (
           <SimpleRecordList
@@ -326,38 +631,27 @@ export default function AccountPage({ session }) {
         )
       case 'battles':
       case 'battle-history':
-        return (
-          <div className="space-y-5">
-            <SimpleRecordList
-              title={activeTab === 'battle-history' ? 'Battle History' : 'Battles'}
-              icon={Swords}
-              rows={data?.battles ?? []}
-              empty="No battles yet."
-              renderRow={(battle) => (
-                <RecordCard
-                  key={battle.id}
-                  title={battle.name || battle.scenario_name || 'Untitled battle'}
-                  meta={`${battle.ruleset_version || 'Ruleset'} • ${formatDate(battle.created_at)}`}
-                  body={battle.notes || 'No notes recorded.'}
-                />
-              )}
-            />
-            <SimpleRecordList
-              title="Battle Participants"
-              icon={Users}
-              rows={data?.battleParticipants ?? []}
-              empty="No battle participants yet."
-              renderRow={(participant) => (
-                <RecordCard
-                  key={participant.id}
-                  title={participant.character_name}
-                  meta={`${participant.points} pts • ${participant.kills} kills`}
-                  body={participant.was_defeated ? 'Defeated in battle.' : 'Battle record available.'}
-                />
-              )}
-            />
-          </div>
-        )
+        return selectedGameId
+          ? renderGameDetail()
+          : (
+            <div className="space-y-5">
+              <SimpleRecordList
+                title={activeTab === 'battle-history' ? 'Game History' : 'Games'}
+                icon={Swords}
+                rows={data?.battles ?? []}
+                empty="No games yet."
+                renderRow={(battle) => (
+                  <button key={battle.id} type="button" onClick={() => openGame(battle.id)} className="block w-full text-left">
+                    <RecordCard
+                      title={battle.name || battle.scenario_name || 'Untitled game'}
+                      meta={`${battle.ruleset_version || 'Mode'} • ${formatDate(battle.created_at)}`}
+                      body={battle.notes || 'Tap to view full game details.'}
+                    />
+                  </button>
+                )}
+              />
+            </div>
+          )
       case 'powers':
         return (
           <SimpleRecordList
@@ -401,7 +695,7 @@ export default function AccountPage({ session }) {
       case 'media':
         return (
           <EmptyPanel title="Media Library">
-            Character portraits are currently shown from the `image_url` fields on your Supabase character records. A full media browser can sit here next.
+            Character portraits are currently shown from the `image_url` fields on your Supabase character records. A fuller media browser can sit here next.
           </EmptyPanel>
         )
       case 'account-sync':
@@ -463,7 +757,7 @@ export default function AccountPage({ session }) {
             <ActivityRow icon={Home} title="Account signed in" time={formatTime(profile?.last_logged_in_at) || 'Now'} />
             <ActivityRow icon={Cloud} title="Supabase data loaded" time={accountState.source === 'cache' ? 'Cached' : 'Now'} />
             <ActivityRow icon={Database} title="Account linked" time={formatDate(profile?.created_at, { day: 'numeric', month: 'short' })} />
-            <ActivityRow icon={Swords} title={(data?.battles ?? []).length ? 'Battle records available' : 'No battles yet'} time="" />
+            <ActivityRow icon={Swords} title={(data?.battles ?? []).length ? 'Game records available' : 'No games yet'} time="" />
             <div className="p-5">
               <button type="button" onClick={() => setActiveTab('battle-history')} className="w-full rounded-[10px] border border-[#3b4538] bg-black/18 px-4 py-3 text-sm text-[#efd68c]">
                 View all activity →
@@ -481,7 +775,7 @@ export default function AccountPage({ session }) {
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(3,7,6,0.18),rgba(3,7,6,0.28),rgba(3,7,6,0.5))]" />
             <div className="relative flex items-center gap-3 border-b border-[#27332a]/90 px-5 py-4 text-xs font-semibold uppercase tracking-[0.22em] text-[#ddc47f]">
               <Swords size={17} className="text-[#d5ad52]" />
-              Recent Battles
+              Recent Games
             </div>
             <div className="relative grid min-h-[280px] place-items-center p-6 text-center">
               {(data?.battles ?? []).length ? (
@@ -490,24 +784,24 @@ export default function AccountPage({ session }) {
                     <button
                       key={battle.id}
                       type="button"
-                      onClick={() => setActiveTab('battles')}
+                      onClick={() => openGame(battle.id)}
                       className="w-full rounded-[12px] border border-[#3b4538] bg-black/18 px-4 py-3 text-left backdrop-blur-[1px]"
                     >
-                      <div className="text-[#f3e6c8]">{battle.name || battle.scenario_name || 'Untitled battle'}</div>
+                      <div className="text-[#f3e6c8]">{battle.name || battle.scenario_name || 'Untitled game'}</div>
                       <div className="mt-1 text-xs text-[#a89d80]">{formatDate(battle.created_at)}</div>
                     </button>
                   ))}
                 </div>
               ) : (
                 <div>
-                  <div className="font-serif text-2xl text-[#f3e6c8]">No battles yet</div>
-                  <p className="mt-3 max-w-xs text-sm leading-6 text-[#cfc4a5]">Once you record a battle, it will appear here.</p>
+                  <div className="font-serif text-2xl text-[#f3e6c8]">No games yet</div>
+                  <p className="mt-3 max-w-xs text-sm leading-6 text-[#cfc4a5]">Once you start a game in the app, it will appear here.</p>
                   <button
                     type="button"
                     onClick={() => setActiveTab('battles')}
                     className="mt-5 rounded-[10px] border border-emerald-800 bg-emerald-950/38 px-5 py-3 text-sm text-[#ead89d]"
                   >
-                    Record Battle
+                    View Games
                   </button>
                 </div>
               )}
@@ -548,10 +842,6 @@ export default function AccountPage({ session }) {
             </div>
             <button type="button" onClick={() => navigateTo(ROUTES.HOME)} className="mt-5 w-full rounded-[10px] border border-[#3b4538] bg-black/18 px-4 py-3 text-sm text-[#efd68c]">Visit Help Centre</button>
           </DashboardPanel>
-        </div>
-
-        <div className="mt-5">
-          {renderCharacterPage('Characters')}
         </div>
       </>
     )
@@ -835,7 +1125,7 @@ export default function AccountPage({ session }) {
             <DashboardPanel className="mt-5 p-5">
               <div className="flex items-center gap-3 text-[#d9c795]">
                 <Sparkles size={18} className="text-[#d7bb75]" />
-                Fetching your profile, characters, armies, battles, and stats from Supabase...
+                Fetching your profile, characters, armies, games, and stats from Supabase...
               </div>
             </DashboardPanel>
           )}
@@ -852,11 +1142,6 @@ export default function AccountPage({ session }) {
           {accountState.status === 'ready' && <div className="mt-5">{renderActiveTab()}</div>}
         </div>
       </main>
-
-      <CharacterDetailModal
-        character={selectedCharacter}
-        onClose={() => setSelectedCharacter(null)}
-      />
     </div>
   )
 }
