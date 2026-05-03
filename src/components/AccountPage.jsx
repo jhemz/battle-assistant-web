@@ -306,13 +306,14 @@ export default function AccountPage({ session }) {
           </p>
         </DashboardPanel>
 
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,0.95fr)_minmax(380px,0.85fr)] xl:items-start">
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,0.95fr)_minmax(380px,0.85fr)] xl:items-stretch">
           <div className={selectedCharacter ? 'hidden xl:block' : ''}>
             <CharacterTable
               characters={accountState.characters}
               imageUrls={accountState.imageUrls}
               onCharacterSelect={setSelectedCharacter}
               selectedCharacterId={detailCharacter?.id ?? null}
+              fillHeight
             />
           </div>
 

@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Castle,
+  ChevronLeft,
   ChevronRight,
   Cloud,
   Crown,
@@ -18,14 +19,25 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import appIcon from '../assets/appicon.png'
-import armiesImage from '../assets/armies_background.png'
-import battlesImage from '../assets/battles.png'
+import armyManagementScreen from '../assets/army-management-screen.png'
+import combatInterfaceVideo from '../assets/combat-interface-demo.MOV'
+import connectedGamesScreen from '../assets/connected-games-screen.png'
+import characterBuilderVideo from '../assets/character-builder-demo.mov'
+import gameSetupVideo from '../assets/game-setup-demo.MOV'
 import leaderboardBg from '../assets/contineu_game.png'
+import magicPowerBlindingLight from '../assets/magic-power-blinding-light.png'
+import magicPowerImmobiliseTransfix from '../assets/magic-power-immobilise-transfix.png'
+import magicPowerRestoreWill from '../assets/magic-power-restore-will.png'
+import magicPowerSorcerousBlast from '../assets/magic-power-sorcerous-blast.png'
+import pdfRosterScreen from '../assets/pdf-roster-screen.jpg'
 import appStoreBadge from '../assets/download-on-the-app-store.svg'
 import heroBanner from '../assets/herBA.png'
 import macIphoneImage from '../assets/mac_iphone.png'
-import modelsImage from '../assets/base-models-header.png'
-import itemImage from '../assets/item.png'
+import weaponCrossbow from '../assets/weapon-crossbow.png'
+import weaponHammer from '../assets/weapon-hammer.png'
+import weaponStaff from '../assets/weapon-staff.png'
+import weaponSword from '../assets/weapon-sword.png'
+import wargearHeavyArmour from '../assets/wargear-heavy-armour.png'
 import { fetchKillCategoryLeaderboard, fetchLeaderboard } from '../services/leaderboardApi'
 import { navigateTo, ROUTES } from './account/accountFlow'
 import SiteNav from './SiteNav'
@@ -65,26 +77,103 @@ const featureCards = [
 
 const showcaseCards = [
   {
-    title: 'Dashboard Overview',
-    copy: 'Get a full picture of your account, collections, and recent activity.',
-    image: armiesImage,
-  },
-  {
     title: 'Army Management',
-    copy: 'Create and refine armies with dedicated spaces for units, wargear, and totals.',
-    image: battlesImage,
-  },
-  {
-    title: 'Battle History',
-    copy: 'Review battle records, results, and performance trends over time.',
-    image: modelsImage,
+    copy: 'Browse your available units, search quickly, and build a roster from a focused command view.',
+    mediaType: 'image',
+    media: armyManagementScreen,
   },
   {
     title: 'Character Builder',
-    copy: 'Track heroes, equipment, and progression in one place.',
-    image: itemImage,
+    copy: 'Fine-tune stats, traits, and profile details in a dedicated builder designed for quick edits.',
+    mediaType: 'video',
+    media: characterBuilderVideo,
+  },
+  {
+    title: 'Combat Interface',
+    copy: 'Demonstrate live combat flow with an in-app view built for fast turns, clear actions, and readable status.',
+    mediaType: 'video',
+    media: combatInterfaceVideo,
+  },
+  {
+    title: 'Game Setup',
+    copy: 'Show players how quickly a new game comes together, from setup flow through the opening steps.',
+    mediaType: 'video',
+    media: gameSetupVideo,
+  },
+  {
+    title: 'Two-Device Play',
+    copy: 'Set up a connected match across two phones, join the same lobby, and start playing from separate devices in seconds.',
+    mediaType: 'image',
+    media: connectedGamesScreen,
+  },
+  {
+    title: 'Generate Printable PDF Rosters',
+    copy: 'Generate clean PDF roster sheets from your armies so they are ready to print and bring to the table.',
+    mediaType: 'image',
+    media: pdfRosterScreen,
+  },
+  {
+    title: 'Configurable Magic Powers',
+    copy: 'Browse the core power set in one place, with configurable spell details and a smoother way to review each power.',
+    mediaType: 'carousel',
+    carouselKey: 'magic',
+  },
+  {
+    title: 'Configurable Core Weapons',
+    copy: 'Review fully configurable core weapons in one view, then flick through the set with the same smooth guided flow.',
+    mediaType: 'carousel',
+    carouselKey: 'weapons',
+  },
+  {
+    title: 'Configurable Core Wargear',
+    copy: 'Set up core wargear with configurable modifiers, making bonuses and adjustments easy to manage in one place.',
+    mediaType: 'image',
+    media: wargearHeavyArmour,
   },
 ]
+
+const magicPowerSlides = [
+  {
+    title: 'Blinding Light',
+    image: magicPowerBlindingLight,
+  },
+  {
+    title: 'Sorcerous Blast',
+    image: magicPowerSorcerousBlast,
+  },
+  {
+    title: 'Restore Will',
+    image: magicPowerRestoreWill,
+  },
+  {
+    title: 'Immobilise / Transfix',
+    image: magicPowerImmobiliseTransfix,
+  },
+]
+
+const weaponSlides = [
+  {
+    title: 'Crossbow',
+    image: weaponCrossbow,
+  },
+  {
+    title: 'Hammer',
+    image: weaponHammer,
+  },
+  {
+    title: 'Sword',
+    image: weaponSword,
+  },
+  {
+    title: 'Staff',
+    image: weaponStaff,
+  },
+]
+
+const showcaseCarousels = {
+  magic: magicPowerSlides,
+  weapons: weaponSlides,
+}
 
 const trustItems = [
   {
@@ -217,6 +306,23 @@ function LeaderboardRow({ entry, rank, view }) {
 export default function HomePage({ session }) {
   const [activeLeaderboardView, setActiveLeaderboardView] = useState('overall')
   const [leaderboardState, setLeaderboardState] = useState({})
+  const [activeCarouselSlides, setActiveCarouselSlides] = useState({
+    magic: 0,
+    weapons: 0,
+  })
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setActiveCarouselSlides((current) => ({
+        magic: (current.magic + 1) % magicPowerSlides.length,
+        weapons: (current.weapons + 1) % weaponSlides.length,
+      }))
+    }, 4500)
+
+    return () => {
+      window.clearInterval(intervalId)
+    }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -274,6 +380,29 @@ export default function HomePage({ session }) {
     status: 'loading',
     rows: [],
     error: '',
+  }
+
+  function showPreviousCarouselSlide(carouselKey) {
+    const slides = showcaseCarousels[carouselKey]
+    setActiveCarouselSlides((current) => ({
+      ...current,
+      [carouselKey]: (current[carouselKey] - 1 + slides.length) % slides.length,
+    }))
+  }
+
+  function showNextCarouselSlide(carouselKey) {
+    const slides = showcaseCarousels[carouselKey]
+    setActiveCarouselSlides((current) => ({
+      ...current,
+      [carouselKey]: (current[carouselKey] + 1) % slides.length,
+    }))
+  }
+
+  function setCarouselSlide(carouselKey, index) {
+    setActiveCarouselSlides((current) => ({
+      ...current,
+      [carouselKey]: index,
+    }))
   }
 
   return (
@@ -393,25 +522,95 @@ export default function HomePage({ session }) {
               <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Built for strategists</div>
             </div>
 
-            <div className="mt-8 grid gap-5 lg:grid-cols-4">
+            <div className="mt-8 grid gap-8 lg:grid-cols-2 xl:grid-cols-3">
               {showcaseCards.map((card) => (
-                <div key={card.title}>
-                  <div className="overflow-hidden rounded-[1.35rem] border border-[#7b5f35] bg-[#0a1111] shadow-[0_22px_45px_-32px_rgba(0,0,0,0.85)]">
-                    <img src={card.image} alt={card.title} className="aspect-[5/4] w-full object-cover" draggable={false} />
-                  </div>
-                  <div className="px-2 pb-1 pt-4">
-                    <div className="font-serif text-2xl uppercase tracking-[0.05em] text-[#e7c07b]">{card.title}</div>
-                    <p className="mt-2 text-sm leading-7 text-[#c9bfac]">{card.copy}</p>
-                  </div>
-                </div>
+                (() => {
+                  const slides = card.carouselKey ? showcaseCarousels[card.carouselKey] : null
+                  const activeSlideIndex = card.carouselKey ? activeCarouselSlides[card.carouselKey] ?? 0 : 0
+                  const activeSlide = slides ? slides[activeSlideIndex] : null
+
+                  return (
+                    <div
+                      key={card.title}
+                      className="rounded-[1.6rem] border border-[#755830] bg-[linear-gradient(180deg,rgba(16,24,23,0.98),rgba(9,15,15,0.98))] p-4 shadow-[0_22px_45px_-32px_rgba(0,0,0,0.85)] sm:p-5"
+                    >
+                      <div className="px-2 pb-5 pt-2">
+                        <div className="font-serif text-3xl uppercase tracking-[0.05em] text-[#e7c07b]">{card.title}</div>
+                        <p className="mt-3 max-w-2xl text-sm leading-7 text-[#c9bfac]">{card.copy}</p>
+                      </div>
+                      <div className="overflow-hidden rounded-[1.35rem] border border-[#7b5f35] bg-[#0a1111]">
+                        {card.mediaType === 'carousel' && activeSlide ? (
+                          <div className="relative">
+                            <img
+                              src={activeSlide.image}
+                              alt={`${activeSlide.title} screen`}
+                              className="w-full object-cover object-top"
+                              draggable={false}
+                            />
+                            <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-between px-3">
+                              <button
+                                type="button"
+                                onClick={() => showPreviousCarouselSlide(card.carouselKey)}
+                                aria-label={`Show previous ${card.title.toLowerCase()}`}
+                                className="grid h-11 w-11 place-items-center rounded-full border border-[#8d6836] bg-black/56 text-[#efd39a] backdrop-blur-sm transition hover:bg-black/72"
+                              >
+                                <ChevronLeft size={20} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => showNextCarouselSlide(card.carouselKey)}
+                                aria-label={`Show next ${card.title.toLowerCase()}`}
+                                className="grid h-11 w-11 place-items-center rounded-full border border-[#8d6836] bg-black/56 text-[#efd39a] backdrop-blur-sm transition hover:bg-black/72"
+                              >
+                                <ChevronRight size={20} />
+                              </button>
+                            </div>
+                            <div className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,rgba(4,7,8,0),rgba(4,7,8,0.88))] px-4 pb-4 pt-10">
+                              <div className="mt-3 flex justify-center gap-2">
+                                {slides.map((slide, index) => (
+                                  <button
+                                    key={slide.title}
+                                    type="button"
+                                    onClick={() => setCarouselSlide(card.carouselKey, index)}
+                                    aria-label={`Show ${slide.title}`}
+                                    className={`h-2.5 w-2.5 rounded-full transition ${
+                                      index === activeSlideIndex ? 'bg-[#e0b96f]' : 'bg-[#e0b96f]/35'
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        ) : card.mediaType === 'video' ? (
+                          <video
+                            src={card.media}
+                            className="w-full object-cover object-top"
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            preload="metadata"
+                          />
+                        ) : (
+                          <img
+                            src={card.media}
+                            alt={`${card.title} screenshot`}
+                            className="w-full object-cover object-top"
+                            draggable={false}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  )
+                })()
               ))}
             </div>
 
             <div className="mt-7 flex justify-center gap-3 text-[#d7b16c]">
-              {[0, 1, 2, 3].map((dot) => (
+              {showcaseCards.map((card, index) => (
                 <span
-                  key={dot}
-                  className={`h-2.5 w-2.5 rounded-full ${dot === 0 ? 'bg-[#d7b16c]' : 'bg-[#d7b16c]/45'}`}
+                  key={card.title}
+                  className={`h-2.5 w-2.5 rounded-full ${index === 0 ? 'bg-[#d7b16c]' : 'bg-[#d7b16c]/45'}`}
                 />
               ))}
             </div>
