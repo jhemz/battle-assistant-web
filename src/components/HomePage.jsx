@@ -19,25 +19,31 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import appIcon from '../assets/appicon.png'
+import accountPerformanceIcon from '../assets/account-performance-icon.png'
+import accountTrackingBg from '../assets/account-tracking-bg.png'
 import armyManagementScreen from '../assets/army-management-screen.png'
+import buildArmyStep from '../assets/build-army-step.png'
+import characterStatsIcon from '../assets/character-stats-icon.png'
 import combatInterfaceVideo from '../assets/combat-interface-demo.MOV'
 import connectedGamesScreen from '../assets/connected-games-screen.png'
 import characterBuilderVideo from '../assets/character-builder-demo.mov'
 import gameSetupVideo from '../assets/game-setup-demo.MOV'
 import leaderboardBg from '../assets/contineu_game.png'
+import leaderboardAccessBg from '../assets/leaderboard-access-bg.png'
+import leaderboardIcon from '../assets/leaderboard-icon.png'
+import lifetimeStatsBg from '../assets/lifetime-stats-bg.png'
 import magicPowerBlindingLight from '../assets/magic-power-blinding-light.png'
 import magicPowerImmobiliseTransfix from '../assets/magic-power-immobilise-transfix.png'
 import magicPowerRestoreWill from '../assets/magic-power-restore-will.png'
 import magicPowerSorcerousBlast from '../assets/magic-power-sorcerous-blast.png'
 import pdfRosterScreen from '../assets/pdf-roster-screen.jpg'
-import appStoreBadge from '../assets/download-on-the-app-store.svg'
 import factionsRowIcon from '../assets/factions-row-icon.png'
 import headerPlayBg from '../assets/header-play-bg.png'
-import howItWorksCards from '../assets/how-it-works-cards.png'
 import heroBanner from '../assets/herBA.png'
 import magicRowIcon from '../assets/magic-row-icon.png'
 import macIphoneImage from '../assets/mac_iphone.png'
 import modelsRowIcon from '../assets/models-row-icon.png'
+import playGameStep from '../assets/play-game-step.png'
 import playDigitalRosterMode from '../assets/play-digital-roster-mode.png'
 import playMultiDeviceMode from '../assets/play-multi-device-mode.png'
 import playRosterMode from '../assets/play-roster-mode.png'
@@ -46,6 +52,7 @@ import assistedPlayCard from '../assets/assisted-play-card.png'
 import lifetimeStatsCard from '../assets/lifetime-stats-card.png'
 import rulesEngineCard from '../assets/rules-engine-card.png'
 import rulesEngineDiagram from '../assets/rules-engine-diagram.png'
+import trackLegacyStep from '../assets/track-legacy-step.png'
 import weaponCrossbow from '../assets/weapon-crossbow.png'
 import weaponHammer from '../assets/weapon-hammer.png'
 import weaponStaff from '../assets/weapon-staff.png'
@@ -59,18 +66,39 @@ import SiteNav from './SiteNav'
 const toolCards = [
   {
     title: 'Rules Engine',
-    copy: 'Powerful rules guidance helps validate phases, actions, modifiers, and interactions automatically.',
+    copy: 'Keep games moving with guided phases, enforced modifiers, and fewer missed interactions at the table.',
     image: rulesEngineCard,
   },
   {
     title: 'Assisted Play',
-    copy: 'Guided gameplay keeps track of phases, actions, modifiers, and battles so you can focus on the table.',
+    copy: 'Let the app handle the admin so players can focus on decisions, dice, and the flow of the battle.',
     image: assistedPlayCard,
   },
   {
     title: 'Lifetime Stats',
-    copy: 'Track games, campaigns, kills, win rates, and achievements across all your armies and heroes.',
+    copy: 'Turn every match into long-term progress with persistent stats, campaign history, and leaderboards.',
     image: lifetimeStatsCard,
+  },
+]
+
+const journeySteps = [
+  {
+    number: '1',
+    title: 'Build Your Army',
+    copy: 'Create or import models, choose wargear, and assemble a force that is ready for the table.',
+    image: buildArmyStep,
+  },
+  {
+    number: '2',
+    title: 'Play Your Game',
+    copy: 'Use assisted tools or classic tracking to run battles smoothly without losing the feel of tabletop play.',
+    image: playGameStep,
+  },
+  {
+    number: '3',
+    title: 'Track Your Legacy',
+    copy: 'See results, grow your heroes, and build a lasting record of every campaign and rivalry.',
+    image: trackLegacyStep,
   },
 ]
 
@@ -111,44 +139,47 @@ const rulesEngineItems = [
   'Keeps an in-game army view available so you can inspect opponent details.',
 ]
 
-const statsCards = [
-  {
-    title: 'Character Lifetime Stats',
-    copy: 'Track kills, hero kills, deaths, might used, will used, fate used, and heroes defeated across a character’s full career.',
-    icon: Swords,
-  },
-  {
-    title: 'Account Performance Tracking',
-    copy: 'See games played, wins and losses, characters killed, characters defeated, and your most-used character at account level.',
-    icon: Crown,
-  },
-  {
-    title: 'Leaderboard Access',
-    copy: 'Compare your results on public boards for wins, streaks, total kills, and specialist categories across the community.',
-    icon: Trophy,
-  },
-]
-
 const creationCards = [
   {
     title: 'Models',
-    copy: 'Create and manage your library of base models.',
+    copy: 'Build a reusable model library so new armies are faster to assemble and easier to maintain.',
     image: modelsRowIcon,
   },
   {
     title: 'Factions & Armies',
-    copy: 'Create and manage your collections of armies and factions.',
+    copy: 'Organise your collections into factions and battle-ready army lists without spreadsheet chaos.',
     image: factionsRowIcon,
   },
   {
     title: 'Wargear & Weapons',
-    copy: 'Fully customise and configure wargear and weapons with modifiers and special rules.',
+    copy: 'Configure weapons and wargear with modifiers, bonuses, and special rules that feed directly into play.',
     image: wargearRowIcon,
   },
   {
     title: 'Magic',
-    copy: 'A fully customizable magic system for the rules engine, with 10 core spells that can be configured for the effects you want.',
+    copy: 'Use a fully customizable magic system with 10 core spells that plug straight into the rules engine.',
     image: magicRowIcon,
+  },
+]
+
+const statsCards = [
+  {
+    title: 'Character Lifetime Stats',
+    copy: "Track kills, hero kills, deaths, might used, will used, fate used, and heroes defeated across a character's full career.",
+    image: lifetimeStatsBg,
+    icon: characterStatsIcon,
+  },
+  {
+    title: 'Account Performance Tracking',
+    copy: 'See games played, wins and losses, characters killed, characters defeated, and your most-used character at account level.',
+    image: accountTrackingBg,
+    icon: accountPerformanceIcon,
+  },
+  {
+    title: 'Leaderboard Access',
+    copy: 'Compare your results on public boards for wins, streaks, total kills, and specialist categories across the community.',
+    image: leaderboardAccessBg,
+    icon: leaderboardIcon,
   },
 ]
 
@@ -505,19 +536,20 @@ export default function HomePage({ session }) {
               </div>
 
               <h1 className="mt-8 max-w-xl font-serif text-5xl leading-[0.95] tracking-[0.03em] text-[#f3e7cf] sm:text-6xl lg:text-[5.4rem]">
-                Build armies, run games, and track every campaign
+                Learn faster, play cleaner, and keep every battle organised
               </h1>
 
-              <p className="mt-6 max-w-lg text-lg leading-8 text-[#e7decb]/84">
-                Battle Assistant gives you a full product suite for roster building, assisted play, printable lists,
-                lifetime stat tracking, and leaderboard competition in one connected app.
+              <p className="mt-6 max-w-2xl text-xl leading-9 text-[#f0e5cf]/90 sm:text-2xl sm:leading-10">
+                Battle Assistant streamlines tabletop play with a rules-guided experience that handles the admin,
+                tracking, and roster management around every game.
               </p>
 
-              <div className="mt-7 space-y-3 text-sm text-[#d8d0be] sm:max-w-md">
+              <div className="mt-7 space-y-3 text-sm text-[#d8d0be] sm:max-w-lg">
                 {[
-                  'Create base characters, factions, armies, weapons, wargear, and core magic powers.',
-                  'Choose between printable, digital, single-device assisted, and two-device assisted play.',
-                  'Track character careers, account performance, and public leaderboard standings.',
+                  'Perfect for newer players who want help learning phases, actions, modifiers, and game flow.',
+                  'Build and manage models, factions, armies, weapons, wargear, and core magic powers in one place.',
+                  'Play with printed rosters, digital rosters, assisted single-device, or assisted two-device modes.',
+                  'Track hero careers, account performance, and leaderboard standings across every game you play.',
                 ].map((item) => (
                   <div key={item} className="flex items-start gap-3">
                     <span className="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#bf9b59]/45 bg-[#193324]/40 text-[#d8b470]">
@@ -534,29 +566,14 @@ export default function HomePage({ session }) {
                   onClick={() => navigateTo(ROUTES.LOGIN)}
                   className="inline-flex items-center justify-center rounded-xl bg-[linear-gradient(180deg,#e2bd74,#b98739)] px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.12em] text-[#181109] shadow-[0_22px_55px_-30px_rgba(226,189,116,0.75)] transition hover:-translate-y-0.5 hover:brightness-105"
                 >
-                  Start your journey
+                  Create your account
                 </button>
                 <a
                   href="#showcase"
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#bf9b59]/45 bg-black/18 px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.12em] text-[#eddcb4] backdrop-blur-sm transition hover:bg-black/28"
                 >
                   <PlayCircle size={16} />
-                  Explore features
-                </a>
-              </div>
-
-              <div className="mt-6">
-                <a
-                  href="#"
-                  aria-label="Download Battle Assistant on the App Store"
-                  className="inline-flex rounded-xl transition hover:brightness-110"
-                >
-                  <img
-                    src={appStoreBadge}
-                    alt="Download on the App Store"
-                    className="h-12 w-auto"
-                    draggable={false}
-                  />
+                  See it in action
                 </a>
               </div>
             </div>
@@ -573,7 +590,7 @@ export default function HomePage({ session }) {
               <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Why Battle Assistant?</div>
               <div className="mt-3 font-serif text-4xl uppercase tracking-[0.05em] text-[#f2e3bf]">All the tools you need. In one place.</div>
               <p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#c9bfac]">
-                Build armies, run assisted games, track lifetime results, and stay synced across devices from one unified command center.
+                Everything is built around one goal: less admin during games, better preparation beforehand, and more meaningful history afterward.
               </p>
             </div>
 
@@ -607,13 +624,51 @@ export default function HomePage({ session }) {
         </section>
 
         <section className="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
-          <div className="overflow-hidden rounded-[2rem] bg-[linear-gradient(180deg,rgba(8,14,15,0.98),rgba(6,11,12,0.98))] px-3 py-3 shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)] sm:px-5 sm:py-5">
-            <img
-              src={howItWorksCards}
-              alt="Battle Assistant product flow showing build your army, play your game, and track your legacy"
-              className="w-full object-contain"
-              draggable={false}
-            />
+          <div className="py-3 sm:py-5">
+            <div className="text-center">
+              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">How It Works</div>
+            </div>
+
+            <div className="mt-8 grid gap-5 xl:grid-cols-3">
+              {journeySteps.map((step, index) => (
+                <div key={step.title} className="relative">
+                  {index < journeySteps.length - 1 && (
+                    <div className="pointer-events-none absolute -right-7 top-1/2 z-10 hidden -translate-y-1/2 xl:flex">
+                      <div className="text-6xl leading-none text-[#b88d47] drop-shadow-[0_4px_10px_rgba(0,0,0,0.75)]">
+                        ›
+                      </div>
+                    </div>
+                  )}
+
+                  <article className="relative aspect-[0.95] overflow-hidden rounded-[1.8rem] border border-[#775a31] bg-[linear-gradient(180deg,rgba(10,17,17,0.98),rgba(6,11,12,0.98))] shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)]">
+                    <img
+                      src={step.image}
+                      alt=""
+                      aria-hidden
+                      className="absolute inset-0 h-full w-full object-cover"
+                      draggable={false}
+                    />
+                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(6,10,10,0.28),rgba(6,10,10,0.38),rgba(6,10,10,0.78),rgba(5,8,8,0.94))]" />
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(227,188,109,0.12),transparent_32%)]" />
+
+                    <div className="absolute left-1/2 top-6 z-10 -translate-x-1/2">
+                      <div className="grid h-16 w-16 place-items-center rounded-full border border-[#a37b3b] bg-[radial-gradient(circle_at_30%_30%,rgba(19,30,31,0.98),rgba(8,13,14,0.98))] font-serif text-4xl text-[#e2bf79] shadow-[0_12px_30px_-16px_rgba(0,0,0,0.9)]">
+                        {step.number}
+                      </div>
+                    </div>
+
+                    <div className="relative flex h-full flex-col items-center px-6 pb-7 pt-28 text-center sm:px-7 sm:pb-8">
+                      <h3 className="max-w-[16rem] font-serif text-[2rem] uppercase tracking-[0.05em] text-[#e7c07b] sm:text-[2.15rem]">
+                        {step.title}
+                      </h3>
+                      <p className="mt-4 max-w-[22rem] text-base leading-7 text-[#ded3be] sm:text-lg sm:leading-8">
+                        {step.copy}
+                      </p>
+                    </div>
+                  </article>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -642,7 +697,7 @@ export default function HomePage({ session }) {
                     </div>
                     <div className="mt-6 h-px w-full max-w-[26rem] bg-[linear-gradient(90deg,#9f7a40,rgba(159,122,64,0.2))]" />
                     <p className="mt-6 max-w-xl text-lg leading-9 text-[#d6cab1]">
-                      Use Battle Assistant as a printable roster companion, a digital roster tracker, or a full assisted game manager with connected play.
+                      Choose the level of support that fits your group, from classic printed sheets to fully assisted connected play.
                     </p>
                   </div>
 
@@ -709,7 +764,8 @@ export default function HomePage({ session }) {
                   Rules Engine
                 </div>
                 <p className="mt-5 max-w-lg text-base leading-8 text-[#c9bfac]">
-                  At the heart of Battle Assistant is a custom rules engine designed for tabletop wargames.
+                  Battle Assistant is powered by a custom rules engine that streamlines tabletop play, making the game
+                  easier to learn, easier to run, and much harder to get wrong.
                 </p>
 
                 <div className="mt-8 space-y-5">
@@ -743,6 +799,9 @@ export default function HomePage({ session }) {
               <div className="mt-3 font-serif text-4xl uppercase tracking-[0.05em] text-[#f2e3bf] sm:text-5xl">
                 Create. Customize. Conquer.
               </div>
+              <p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#c9bfac]">
+                Build your collection once, then reuse it across new armies, game modes, campaigns, and future updates.
+              </p>
             </div>
 
             <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -768,7 +827,10 @@ export default function HomePage({ session }) {
         <section id="showcase" className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           <div className="rounded-[2rem] border border-[#6c5330] bg-[linear-gradient(180deg,rgba(9,17,17,0.98),rgba(6,12,13,0.98))] p-6 shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)] sm:p-8">
             <div className="text-center">
-              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Product Tour</div>
+              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">See It In Action</div>
+              <p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#c9bfac]">
+                Explore the real screens behind the workflow, from building your roster to running a game and managing advanced rules systems.
+              </p>
             </div>
 
             <div className="mt-8 grid gap-8 lg:grid-cols-2 xl:grid-cols-3">
@@ -867,31 +929,49 @@ export default function HomePage({ session }) {
         </section>
 
         <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <div className="rounded-[2rem] border border-[#6c5330] bg-[linear-gradient(180deg,rgba(9,17,17,0.98),rgba(6,12,13,0.98))] p-6 shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)] sm:p-8">
+          <div className="bg-[linear-gradient(180deg,rgba(9,17,17,0.98),rgba(6,12,13,0.98))] p-6 sm:p-8">
             <div className="text-center">
               <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Stats That Matter</div>
               <div className="mt-3 font-serif text-4xl uppercase tracking-[0.05em] text-[#f2e3bf]">Track careers, account performance, and results</div>
               <p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#c9bfac]">
-                Battle Assistant keeps useful long-term history, so every match contributes to character stories, account progress, and competitive standings.
+                Every game adds value beyond the table, with persistent hero records, account-level performance, and proof of progress over time.
               </p>
             </div>
 
-            <div className="mt-8 grid gap-4 lg:grid-cols-3">
-              {statsCards.map((item) => {
-                const Icon = item.icon
-                return (
-                  <div
-                    key={item.title}
-                    className="rounded-[1.4rem] border border-[#775a31] bg-[linear-gradient(180deg,rgba(17,26,25,0.98),rgba(10,17,16,0.98))] p-5"
-                  >
-                    <div className="inline-flex h-14 w-14 items-center justify-center rounded-[1rem] border border-[#876739] bg-[radial-gradient(circle_at_30%_30%,rgba(112,157,92,0.35),rgba(28,42,29,0.15))] text-[#d8b470]">
-                      <Icon size={26} />
-                    </div>
-                    <div className="mt-5 font-serif text-2xl uppercase tracking-[0.05em] text-[#e7c07b]">{item.title}</div>
-                    <p className="mt-3 text-sm leading-7 text-[#cbc2b1]">{item.copy}</p>
+            <div className="mt-10 grid gap-5 lg:grid-cols-3">
+              {statsCards.map((card) => (
+                <article
+                  key={card.title}
+                  className="relative overflow-hidden rounded-[2rem] border border-[#6c5330] bg-[linear-gradient(180deg,rgba(10,17,17,0.96),rgba(6,11,12,0.96))] shadow-[0_24px_60px_-40px_rgba(0,0,0,0.9)]"
+                >
+                  <img
+                    src={card.image}
+                    alt=""
+                    aria-hidden
+                    className="absolute inset-0 h-full w-full object-cover"
+                    draggable={false}
+                  />
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(6,10,10,0.28),rgba(5,9,9,0.4),rgba(5,8,8,0.78),rgba(5,8,8,0.9))]" />
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(230,190,113,0.14),transparent_30%)]" />
+
+                  <div className="relative flex min-h-[36rem] flex-col items-center px-6 pb-8 pt-10 text-center sm:px-8">
+                    <img
+                      src={card.icon}
+                      alt=""
+                      aria-hidden
+                      className="h-24 w-24 object-contain"
+                      draggable={false}
+                    />
+                    <h3 className="mt-6 font-serif text-[2rem] uppercase leading-[1.05] tracking-[0.03em] text-[#eac67f]">
+                      {card.title}
+                    </h3>
+                    <div className="mt-4 h-px w-24 bg-[linear-gradient(90deg,transparent,rgba(214,173,92,0.85),transparent)]" />
+                    <p className="mt-6 max-w-[18rem] text-lg leading-9 text-[#efe3c8]">
+                      {card.copy}
+                    </p>
                   </div>
-                )
-              })}
+                </article>
+              ))}
             </div>
           </div>
         </section>
@@ -911,10 +991,10 @@ export default function HomePage({ session }) {
             <div className="relative p-6 sm:p-8">
               <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Commander Leaderboard</div>
-                <div className="mt-3 font-serif text-4xl uppercase tracking-[0.05em] text-[#f2e3bf]">Top commanders right now</div>
+                <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Leaderboards</div>
+                <div className="mt-3 font-serif text-4xl uppercase tracking-[0.05em] text-[#f2e3bf]">See who is rising through the ranks</div>
                 <p className="mt-3 max-w-2xl text-sm leading-7 text-[#c9bfac]">
-                  Ranked by wins first, then streaks and total kills, with specialist boards for kill categories and hero takedowns when those stats are available.
+                  Compare wins, streaks, total kills, and specialist boards to turn campaign history into something competitive and memorable.
                 </p>
               </div>
 
@@ -924,21 +1004,21 @@ export default function HomePage({ session }) {
                     <Trophy size={17} />
                     <span className="text-[11px] uppercase tracking-[0.18em]">Win Focused</span>
                   </div>
-                  <div className="mt-3 text-sm leading-6 text-[#cdc3b1]">Primary ranking is based on battles won.</div>
+                  <div className="mt-3 text-sm leading-6 text-[#cdc3b1]">Reward consistent victories, not just one-off results.</div>
                 </div>
                 <div className="rounded-[1.2rem] border border-[#745632] bg-[linear-gradient(180deg,rgba(16,25,24,0.98),rgba(9,15,15,0.98))] px-4 py-4">
                   <div className="flex items-center gap-2 text-[#e0b96f]">
                     <Flame size={17} />
                     <span className="text-[11px] uppercase tracking-[0.18em]">Hot Streaks</span>
                   </div>
-                  <div className="mt-3 text-sm leading-6 text-[#cdc3b1]">Longest streaks break ties between top players.</div>
+                  <div className="mt-3 text-sm leading-6 text-[#cdc3b1]">Highlight players who can sustain momentum across multiple battles.</div>
                 </div>
                 <div className="rounded-[1.2rem] border border-[#745632] bg-[linear-gradient(180deg,rgba(16,25,24,0.98),rgba(9,15,15,0.98))] px-4 py-4">
                   <div className="flex items-center gap-2 text-[#e0b96f]">
                     <Crown size={17} />
                     <span className="text-[11px] uppercase tracking-[0.18em]">Public Standings</span>
                   </div>
-                  <div className="mt-3 text-sm leading-6 text-[#cdc3b1]">Visible to signed-in users and visitors alike.</div>
+                  <div className="mt-3 text-sm leading-6 text-[#cdc3b1]">Give players a shared destination to measure progress and rivalry.</div>
                 </div>
               </div>
               </div>
