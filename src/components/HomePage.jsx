@@ -31,8 +31,18 @@ import magicPowerRestoreWill from '../assets/magic-power-restore-will.png'
 import magicPowerSorcerousBlast from '../assets/magic-power-sorcerous-blast.png'
 import pdfRosterScreen from '../assets/pdf-roster-screen.jpg'
 import appStoreBadge from '../assets/download-on-the-app-store.svg'
+import headerPlayBg from '../assets/header-play-bg.png'
+import howItWorksCards from '../assets/how-it-works-cards.png'
 import heroBanner from '../assets/herBA.png'
 import macIphoneImage from '../assets/mac_iphone.png'
+import playDigitalRosterMode from '../assets/play-digital-roster-mode.png'
+import playMultiDeviceMode from '../assets/play-multi-device-mode.png'
+import playRosterMode from '../assets/play-roster-mode.png'
+import playSingleDeviceMode from '../assets/play-single-device-mode.png'
+import assistedPlayCard from '../assets/assisted-play-card.png'
+import lifetimeStatsCard from '../assets/lifetime-stats-card.png'
+import rulesEngineCard from '../assets/rules-engine-card.png'
+import rulesEngineDiagram from '../assets/rules-engine-diagram.png'
 import weaponCrossbow from '../assets/weapon-crossbow.png'
 import weaponHammer from '../assets/weapon-hammer.png'
 import weaponStaff from '../assets/weapon-staff.png'
@@ -42,36 +52,21 @@ import { fetchKillCategoryLeaderboard, fetchLeaderboard } from '../services/lead
 import { navigateTo, ROUTES } from './account/accountFlow'
 import SiteNav from './SiteNav'
 
-const featureCards = [
+const toolCards = [
   {
-    title: 'Create Base Characters',
-    copy: 'Build fully configurable base characters with stats, weapons, wargear, powers, and profile details in one place.',
-    icon: Shield,
+    title: 'Rules Engine',
+    copy: 'Powerful rules guidance helps validate phases, actions, modifiers, and interactions automatically.',
+    image: rulesEngineCard,
   },
   {
-    title: 'Create Factions',
-    copy: 'Organise your collection into factions so armies, characters, and game preparation stay tidy as your roster grows.',
-    icon: Castle,
+    title: 'Assisted Play',
+    copy: 'Guided gameplay keeps track of phases, actions, modifiers, and battles so you can focus on the table.',
+    image: assistedPlayCard,
   },
   {
-    title: 'Create Armies',
-    copy: 'Assemble armies quickly from your available characters, then use them for printable, digital, or assisted game modes.',
-    icon: Users,
-  },
-  {
-    title: 'Printable & Digital Rosters',
-    copy: 'Generate clean PDF rosters for the table or use editable digital rosters that update during the game.',
-    icon: BookOpen,
-  },
-  {
-    title: 'Assisted Game Modes',
-    copy: 'Play on one device with a guest, across two devices with two accounts, or use the app as a full guided rules assistant.',
-    icon: Crosshair,
-  },
-  {
-    title: 'Stats & Leaderboards',
-    copy: 'Track lifetime character and account performance, then compare with public leaderboard rankings and specialist boards.',
-    icon: Trophy,
+    title: 'Lifetime Stats',
+    copy: 'Track games, campaigns, kills, win rates, and achievements across all your armies and heroes.',
+    image: lifetimeStatsCard,
   },
 ]
 
@@ -80,21 +75,25 @@ const gameModeCards = [
     title: 'Printed Roster Mode',
     copy: 'Bring printed PDFs to the table while Battle Assistant tracks the game around them.',
     icon: BookOpen,
+    image: playRosterMode,
   },
   {
     title: 'Digital Roster Mode',
     copy: 'Edit army fields live during the game without losing the structure of your list.',
     icon: Shield,
+    image: playDigitalRosterMode,
   },
   {
     title: 'Assisted Single Device',
     copy: 'Run account holder plus guest on one device with the rules engine guiding the action.',
     icon: Users,
+    image: playSingleDeviceMode,
   },
   {
     title: 'Assisted Two Devices',
     copy: 'Connect two players across separate devices for a cleaner shared game flow.',
     icon: Cloud,
+    image: playMultiDeviceMode,
   },
 ]
 
@@ -542,24 +541,37 @@ export default function HomePage({ session }) {
         </section>
 
         <section id="features" className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-          <div className="rounded-[2rem] border border-[#6c5330] bg-[linear-gradient(180deg,rgba(9,17,17,0.98),rgba(6,12,13,0.98))] p-6 shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)] sm:p-8">
+          <div className="p-1 sm:p-2">
             <div className="text-center">
-              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Everything needed to run your force</div>
+              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Why Battle Assistant?</div>
+              <div className="mt-3 font-serif text-4xl uppercase tracking-[0.05em] text-[#f2e3bf]">All the tools you need. In one place.</div>
+              <p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#c9bfac]">
+                Build armies, run assisted games, track lifetime results, and stay synced across devices from one unified command center.
+              </p>
             </div>
 
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
-              {featureCards.map((feature) => {
-                const Icon = feature.icon
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {toolCards.map((tool) => {
+                const Icon = tool.icon
                 return (
                   <div
-                    key={feature.title}
-                    className="rounded-[1.4rem] border border-[#775a31] bg-[linear-gradient(180deg,rgba(17,26,25,0.98),rgba(10,17,16,0.98))] p-5"
+                    key={tool.title}
+                    className="rounded-[1.4rem] border border-[#775a31] bg-[linear-gradient(180deg,rgba(17,26,25,0.98),rgba(10,17,16,0.98))] p-5 text-center"
                   >
-                    <div className="inline-flex h-14 w-14 items-center justify-center rounded-[1rem] border border-[#876739] bg-[radial-gradient(circle_at_30%_30%,rgba(112,157,92,0.35),rgba(28,42,29,0.15))] text-[#8db26f]">
-                      <Icon size={26} />
-                    </div>
-                    <div className="mt-5 font-serif text-xl uppercase tracking-[0.06em] text-[#e7c07b]">{feature.title}</div>
-                    <p className="mt-3 text-sm leading-7 text-[#cbc2b1]">{feature.copy}</p>
+                    {tool.image ? (
+                      <img
+                        src={tool.image}
+                        alt={tool.title}
+                        className="mx-auto h-36 w-auto object-contain"
+                        draggable={false}
+                      />
+                    ) : (
+                      <div className="mx-auto inline-flex h-36 w-full max-w-[10rem] items-center justify-center rounded-[1.2rem] border border-[#876739] bg-[radial-gradient(circle_at_30%_30%,rgba(112,157,92,0.15),rgba(28,42,29,0.05))] text-[#d8b470]">
+                        <Icon size={48} />
+                      </div>
+                    )}
+                    <div className="mt-4 font-serif text-2xl uppercase tracking-[0.05em] text-[#e7c07b]">{tool.title}</div>
+                    <p className="mt-3 text-sm leading-7 text-[#cbc2b1]">{tool.copy}</p>
                   </div>
                 )
               })}
@@ -567,51 +579,165 @@ export default function HomePage({ session }) {
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-            <div className="rounded-[2rem] border border-[#6c5330] bg-[linear-gradient(180deg,rgba(9,17,17,0.98),rgba(6,12,13,0.98))] p-6 shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)] sm:p-8">
-              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Game Modes</div>
-              <div className="mt-3 font-serif text-4xl uppercase tracking-[0.05em] text-[#f2e3bf]">Play the way your table prefers</div>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-[#c9bfac]">
-                Use Battle Assistant as a printable roster companion, a digital roster tracker, or a full assisted game manager with connected play.
-              </p>
+        <section className="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
+          <div className="overflow-hidden rounded-[2rem] bg-[linear-gradient(180deg,rgba(8,14,15,0.98),rgba(6,11,12,0.98))] px-3 py-3 shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)] sm:px-5 sm:py-5">
+            <img
+              src={howItWorksCards}
+              alt="Battle Assistant product flow showing build your army, play your game, and track your legacy"
+              className="w-full object-contain"
+              draggable={false}
+            />
+          </div>
+        </section>
 
-              <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-[2rem] border border-[#6c5330] bg-[radial-gradient(circle_at_78%_14%,rgba(189,148,74,0.12),transparent_22%),linear-gradient(180deg,rgba(9,17,17,0.98),rgba(6,12,13,0.98))] p-6 shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)] sm:p-8">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_88%_12%,rgba(230,189,112,0.08),transparent_16%),linear-gradient(90deg,rgba(6,11,12,0.96),rgba(6,11,12,0.76),rgba(6,11,12,0.46))]" />
+
+            <div className="relative">
+              <div className="relative overflow-hidden rounded-[1.6rem]">
+                <img
+                  src={headerPlayBg}
+                  alt=""
+                  aria-hidden
+                  className="absolute inset-0 h-full w-full object-cover"
+                  draggable={false}
+                />
+                <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(6,11,12,0.94),rgba(6,11,12,0.72),rgba(6,11,12,0.3))]" />
+                <div className="relative grid gap-8 px-6 py-8 sm:px-8 sm:py-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start">
+                  <div className="max-w-xl">
+                    <div className="flex items-center gap-3 text-sm uppercase tracking-[0.3em] text-[#c8a15b]">
+                      <span>Game Modes</span>
+                      <span className="h-px w-10 bg-[#9f7a40]" />
+                    </div>
+                    <div className="mt-4 font-serif text-5xl leading-[0.94] tracking-[0.04em] text-[#f2e3bf] sm:text-6xl">
+                      Play the way your table prefers
+                    </div>
+                    <div className="mt-6 h-px w-full max-w-[26rem] bg-[linear-gradient(90deg,#9f7a40,rgba(159,122,64,0.2))]" />
+                    <p className="mt-6 max-w-xl text-lg leading-9 text-[#d6cab1]">
+                      Use Battle Assistant as a printable roster companion, a digital roster tracker, or a full assisted game manager with connected play.
+                    </p>
+                  </div>
+
+                  <div className="hidden min-h-[16rem] lg:block" />
+                </div>
+              </div>
+
+              <div className="mt-10 grid gap-5 lg:grid-cols-2">
                 {gameModeCards.map((mode) => {
                   const Icon = mode.icon
                   return (
                     <div
                       key={mode.title}
-                      className="rounded-[1.35rem] border border-[#735733] bg-[linear-gradient(180deg,rgba(15,23,22,0.98),rgba(9,15,15,0.98))] p-5"
+                      className="relative rounded-[1.45rem] border border-[#7a5d33] bg-[linear-gradient(180deg,rgba(12,18,18,0.96),rgba(9,14,15,0.96))] shadow-[0_24px_55px_-38px_rgba(0,0,0,0.85)]"
                     >
-                      <div className="inline-flex h-12 w-12 items-center justify-center rounded-[0.95rem] border border-[#876739] bg-black/20 text-[#d8b470]">
-                        <Icon size={22} />
+                      <div className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2">
+                        <div className="grid h-18 w-18 place-items-center rounded-full border border-[#a37b3b] bg-[radial-gradient(circle_at_30%_30%,rgba(19,30,31,0.98),rgba(8,13,14,0.98))] text-[#e2bf79] shadow-[0_12px_30px_-16px_rgba(0,0,0,0.9)]">
+                          <Icon size={28} />
+                        </div>
                       </div>
-                      <div className="mt-4 font-serif text-2xl uppercase tracking-[0.05em] text-[#e7c07b]">{mode.title}</div>
-                      <p className="mt-2 text-sm leading-7 text-[#cbc2b1]">{mode.copy}</p>
+
+                      <div className="relative overflow-hidden rounded-t-[1.45rem]">
+                        <img
+                          src={mode.image}
+                          alt={mode.title}
+                          className="aspect-[16/10] w-full object-cover"
+                          draggable={false}
+                        />
+                        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(4,7,8,0.12),rgba(4,7,8,0.58))]" />
+                      </div>
+
+                      <div className="px-6 pb-6 pt-7 text-center">
+                        <div className="font-serif text-2xl uppercase tracking-[0.05em] text-[#e7c07b] sm:text-3xl">
+                          {mode.title}
+                        </div>
+                        <p className="mx-auto mt-4 max-w-md text-base leading-8 text-[#cbc2b1]">{mode.copy}</p>
+                        <div className="mx-auto mt-5 h-px w-28 bg-[linear-gradient(90deg,rgba(159,122,64,0.06),#9f7a40,rgba(159,122,64,0.06))]" />
+                      </div>
                     </div>
                   )
                 })}
               </div>
+
+              <div className="mx-auto mt-8 max-w-4xl rounded-[1.4rem] border border-[#7a5d33] bg-[linear-gradient(180deg,rgba(12,18,18,0.92),rgba(9,14,15,0.92))] px-6 py-5">
+                <div className="text-center">
+                  <div className="font-serif text-2xl uppercase tracking-[0.06em] text-[#e7c07b]">Built for game night</div>
+                  <p className="mt-2 text-base leading-8 text-[#cbc2b1]">
+                    Whether you&apos;re keeping it classic or going fully digital, Battle Assistant adapts to your table.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-[2rem] bg-[radial-gradient(circle_at_72%_46%,rgba(199,155,78,0.16),transparent_28%),linear-gradient(180deg,rgba(7,14,15,0.98),rgba(6,12,13,0.98))] px-6 py-8 shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)] sm:px-8 sm:py-10">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_28%,rgba(235,197,126,0.08),transparent_20%),linear-gradient(90deg,rgba(6,12,13,0.88),rgba(6,12,13,0.36),rgba(6,12,13,0.64))]" />
+
+            <div className="relative grid gap-10 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:items-center">
+              <div className="max-w-xl">
+                <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Built On A Powerful.</div>
+                <div className="mt-3 font-serif text-5xl leading-[0.96] tracking-[0.04em] text-[#f2e3bf] sm:text-6xl">
+                  Rules Engine
+                </div>
+                <p className="mt-5 max-w-lg text-base leading-8 text-[#c9bfac]">
+                  At the heart of Battle Assistant is a custom rules engine designed for tabletop wargames.
+                </p>
+
+                <div className="mt-8 space-y-5">
+                  {rulesEngineItems.map((item) => (
+                    <div key={item} className="flex items-start gap-4">
+                      <span className="mt-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#8d6836] bg-black/18 text-[#d8b470]">
+                        <ChevronRight size={16} />
+                      </span>
+                      <span className="text-base leading-8 text-[#e0d5bf]">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-center lg:justify-end">
+                <img
+                  src={rulesEngineDiagram}
+                  alt="Battle Assistant rules engine diagram"
+                  className="w-full max-w-[56rem] object-contain"
+                  draggable={false}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+            <div className="rounded-[2rem] border border-[#6c5330] bg-[linear-gradient(180deg,rgba(9,17,17,0.98),rgba(6,12,13,0.98))] p-6 shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)] sm:p-8">
+              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Built On A Powerful</div>
+              <div className="mt-3 font-serif text-4xl uppercase tracking-[0.05em] text-[#f2e3bf]">Play With Confidence</div>
+              <p className="mt-3 text-sm leading-7 text-[#c9bfac]">
+                Whether you are using digital dice or entering physical rolls, Battle Assistant keeps the round moving while helping players stay aligned on effects, modifiers, and character resources.
+              </p>
             </div>
 
             <div className="rounded-[2rem] border border-[#6c5330] bg-[linear-gradient(180deg,rgba(9,17,17,0.98),rgba(6,12,13,0.98))] p-6 shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)] sm:p-8">
-              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Rules Engine</div>
-              <div className="mt-3 font-serif text-4xl uppercase tracking-[0.05em] text-[#f2e3bf]">Guided play from start to finish</div>
+              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">What It Enables</div>
+              <div className="mt-3 font-serif text-4xl uppercase tracking-[0.05em] text-[#f2e3bf]">Play faster with fewer missed interactions</div>
               <p className="mt-3 text-sm leading-7 text-[#c9bfac]">
-                The assisted engine is built to carry the game forward cleanly while still letting players use real dice when they want to.
+                The system is designed to support real tabletop flow without getting in the way of the game.
               </p>
 
-              <div className="mt-8 space-y-3">
-                {rulesEngineItems.map((item) => (
+              <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                {[
+                  'Digital or manual dice support',
+                  'Magic powers and ongoing effects',
+                  'Ranged and melee modifier handling',
+                  'Heroic acts with might, will, and fate',
+                ].map((item) => (
                   <div
                     key={item}
-                    className="flex items-start gap-3 rounded-[1.15rem] border border-[#735733] bg-[linear-gradient(180deg,rgba(15,23,22,0.98),rgba(9,15,15,0.98))] px-4 py-4"
+                    className="rounded-[1.2rem] border border-[#745632] bg-[linear-gradient(180deg,rgba(16,25,24,0.98),rgba(9,15,15,0.98))] px-4 py-4 text-sm leading-7 text-[#cdc3b1]"
                   >
-                    <span className="mt-1 inline-flex h-6 w-6 items-center justify-center rounded-full border border-[#8d6836] bg-black/20 text-[#d8b470]">
-                      <ChevronRight size={13} />
-                    </span>
-                    <span className="text-sm leading-7 text-[#cbc2b1]">{item}</span>
+                    {item}
                   </div>
                 ))}
               </div>
