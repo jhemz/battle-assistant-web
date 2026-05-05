@@ -31,10 +31,13 @@ import magicPowerRestoreWill from '../assets/magic-power-restore-will.png'
 import magicPowerSorcerousBlast from '../assets/magic-power-sorcerous-blast.png'
 import pdfRosterScreen from '../assets/pdf-roster-screen.jpg'
 import appStoreBadge from '../assets/download-on-the-app-store.svg'
+import factionsRowIcon from '../assets/factions-row-icon.png'
 import headerPlayBg from '../assets/header-play-bg.png'
 import howItWorksCards from '../assets/how-it-works-cards.png'
 import heroBanner from '../assets/herBA.png'
+import magicRowIcon from '../assets/magic-row-icon.png'
 import macIphoneImage from '../assets/mac_iphone.png'
+import modelsRowIcon from '../assets/models-row-icon.png'
 import playDigitalRosterMode from '../assets/play-digital-roster-mode.png'
 import playMultiDeviceMode from '../assets/play-multi-device-mode.png'
 import playRosterMode from '../assets/play-roster-mode.png'
@@ -47,6 +50,7 @@ import weaponCrossbow from '../assets/weapon-crossbow.png'
 import weaponHammer from '../assets/weapon-hammer.png'
 import weaponStaff from '../assets/weapon-staff.png'
 import weaponSword from '../assets/weapon-sword.png'
+import wargearRowIcon from '../assets/wargear-row-icon.png'
 import wargearHeavyArmour from '../assets/wargear-heavy-armour.png'
 import { fetchKillCategoryLeaderboard, fetchLeaderboard } from '../services/leaderboardApi'
 import { navigateTo, ROUTES } from './account/accountFlow'
@@ -122,6 +126,29 @@ const statsCards = [
     title: 'Leaderboard Access',
     copy: 'Compare your results on public boards for wins, streaks, total kills, and specialist categories across the community.',
     icon: Trophy,
+  },
+]
+
+const creationCards = [
+  {
+    title: 'Models',
+    copy: 'Create and manage your library of base models.',
+    image: modelsRowIcon,
+  },
+  {
+    title: 'Factions & Armies',
+    copy: 'Create and manage your collections of armies and factions.',
+    image: factionsRowIcon,
+  },
+  {
+    title: 'Wargear & Weapons',
+    copy: 'Fully customise and configure wargear and weapons with modifiers and special rules.',
+    image: wargearRowIcon,
+  },
+  {
+    title: 'Magic',
+    copy: 'A fully customizable magic system for the rules engine, with 10 core spells that can be configured for the effects you want.',
+    image: magicRowIcon,
   },
 ]
 
@@ -710,37 +737,30 @@ export default function HomePage({ session }) {
         </section>
 
         <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-            <div className="rounded-[2rem] border border-[#6c5330] bg-[linear-gradient(180deg,rgba(9,17,17,0.98),rgba(6,12,13,0.98))] p-6 shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)] sm:p-8">
-              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Built On A Powerful</div>
-              <div className="mt-3 font-serif text-4xl uppercase tracking-[0.05em] text-[#f2e3bf]">Play With Confidence</div>
-              <p className="mt-3 text-sm leading-7 text-[#c9bfac]">
-                Whether you are using digital dice or entering physical rolls, Battle Assistant keeps the round moving while helping players stay aligned on effects, modifiers, and character resources.
-              </p>
+          <div className="bg-[linear-gradient(180deg,rgba(9,17,17,0.98),rgba(6,12,13,0.98))] px-6 py-8 sm:px-8 sm:py-10">
+            <div className="text-center">
+              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">Endless Possibilities</div>
+              <div className="mt-3 font-serif text-4xl uppercase tracking-[0.05em] text-[#f2e3bf] sm:text-5xl">
+                Create. Customize. Conquer.
+              </div>
             </div>
 
-            <div className="rounded-[2rem] border border-[#6c5330] bg-[linear-gradient(180deg,rgba(9,17,17,0.98),rgba(6,12,13,0.98))] p-6 shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)] sm:p-8">
-              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">What It Enables</div>
-              <div className="mt-3 font-serif text-4xl uppercase tracking-[0.05em] text-[#f2e3bf]">Play faster with fewer missed interactions</div>
-              <p className="mt-3 text-sm leading-7 text-[#c9bfac]">
-                The system is designed to support real tabletop flow without getting in the way of the game.
-              </p>
-
-              <div className="mt-8 grid gap-4 sm:grid-cols-2">
-                {[
-                  'Digital or manual dice support',
-                  'Magic powers and ongoing effects',
-                  'Ranged and melee modifier handling',
-                  'Heroic acts with might, will, and fate',
-                ].map((item) => (
-                  <div
-                    key={item}
-                    className="rounded-[1.2rem] border border-[#745632] bg-[linear-gradient(180deg,rgba(16,25,24,0.98),rgba(9,15,15,0.98))] px-4 py-4 text-sm leading-7 text-[#cdc3b1]"
-                  >
-                    {item}
-                  </div>
-                ))}
-              </div>
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              {creationCards.map((card) => (
+                <div
+                  key={card.title}
+                  className="rounded-[1.35rem] border border-[#755830] bg-[linear-gradient(180deg,rgba(14,22,22,0.98),rgba(9,15,15,0.98))] px-5 py-6 text-center"
+                >
+                  <img
+                    src={card.image}
+                    alt={card.title}
+                    className="mx-auto h-32 w-auto object-contain"
+                    draggable={false}
+                  />
+                  <div className="mt-4 font-serif text-2xl uppercase tracking-[0.06em] text-[#e7c07b]">{card.title}</div>
+                  <p className="mt-2 text-sm leading-7 text-[#cbc2b1]">{card.copy}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
