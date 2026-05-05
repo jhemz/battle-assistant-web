@@ -799,8 +799,8 @@ export default function HomePage({ session }) {
               </h1>
 
               <p className="mt-6 max-w-2xl text-xl leading-9 text-[#f0e5cf]/90 sm:text-2xl sm:leading-10">
-                Battle Assistant streamlines tabletop play with a rules-guided experience that handles the admin,
-                tracking, and roster management around every game.
+                Battle Assistant is a utility tool built specifically for MESBG, streamlining tabletop play with a
+                rules-guided experience that handles the admin, tracking, and roster management around every game.
               </p>
 
               <div className="mt-7 space-y-3 text-sm text-[#d8d0be] sm:max-w-lg">
@@ -884,51 +884,9 @@ export default function HomePage({ session }) {
 
         <section className="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
           <div className="py-3 sm:py-5">
-            <div className="text-center">
-              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">How It Works</div>
-            </div>
+           
 
-            <div className="mt-8 grid gap-5 xl:grid-cols-3">
-              {journeySteps.map((step, index) => (
-                <div key={step.title} className="relative">
-                  {index < journeySteps.length - 1 && (
-                    <div className="pointer-events-none absolute -right-7 top-1/2 z-10 hidden -translate-y-1/2 xl:flex">
-                      <div className="text-6xl leading-none text-[#b88d47] drop-shadow-[0_4px_10px_rgba(0,0,0,0.75)]">
-                        ›
-                      </div>
-                    </div>
-                  )}
-
-                  <article className="relative block aspect-[0.95] w-full overflow-hidden rounded-[1.8rem] border border-[#775a31] text-left shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)]">
-                    <img
-                      src={step.image}
-                      alt=""
-                      aria-hidden
-                      className="absolute inset-0 h-full w-full object-cover"
-                      draggable={false}
-                    />
-                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(6,10,10,0.28),rgba(6,10,10,0.38),rgba(6,10,10,0.78),rgba(5,8,8,0.94))]" />
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(227,188,109,0.12),transparent_32%)]" />
-
-                    <div className="absolute left-1/2 top-6 z-10 -translate-x-1/2">
-                      <div className="grid h-16 w-16 place-items-center rounded-full border border-[#a37b3b] bg-[radial-gradient(circle_at_30%_30%,rgba(19,30,31,0.98),rgba(8,13,14,0.98))] font-serif text-4xl text-[#e2bf79] shadow-[0_12px_30px_-16px_rgba(0,0,0,0.9)]">
-                        {step.number}
-                      </div>
-                    </div>
-
-                    <div className="relative flex h-full flex-col items-center px-6 pb-7 pt-28 text-center sm:px-7 sm:pb-8">
-                      <h3 className="max-w-[16rem] font-serif text-[2rem] uppercase tracking-[0.05em] text-[#e7c07b] sm:text-[2.15rem]">
-                        {step.title}
-                      </h3>
-                      <p className="mt-4 max-w-[22rem] text-base leading-7 text-[#ded3be] sm:text-lg sm:leading-8">
-                        {step.copy}
-                      </p>
-                    </div>
-                  </article>
-                </div>
-              ))}
-            </div>
-
+         
             <div className="mt-8">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
@@ -936,7 +894,12 @@ export default function HomePage({ session }) {
                     {playJourneyStep.title}
                   </div>
                   <p className="mt-2 max-w-2xl text-sm leading-7 text-[#c9bfac]">
-                    Drag through the live gameplay screens and supporting tools for this part of the journey.
+                    Assisted mode guides play phase by phase, loads armies straight into the match, tracks wounds,
+                    deaths, kills, hero kills, might, will, fate, courage, and other key stats, supports manual or
+                    digital dice, helps apply rules, magic, combat outcomes, and special abilities, prompts players
+                    when checks or decisions are needed, supports both single-device and connected two-device play,
+                    and feeds results back into long-term stats, character records, account performance, and
+                    leaderboards.
                   </p>
                 </div>
                 <div className="text-xs uppercase tracking-[0.22em] text-[#a98853]">
@@ -1081,8 +1044,8 @@ export default function HomePage({ session }) {
                   Rules Engine
                 </div>
                 <p className="mt-5 max-w-lg text-base leading-8 text-[#c9bfac]">
-                  Battle Assistant is powered by a custom rules engine that streamlines tabletop play, making the game
-                  easier to learn, easier to run, and much harder to get wrong.
+                  Battle Assistant is powered by a custom MESBG-focused rules engine that streamlines tabletop play,
+                  making the game easier to learn, easier to run, and much harder to get wrong.
                 </p>
 
                 <div className="mt-8 space-y-5">
@@ -1381,7 +1344,8 @@ export default function HomePage({ session }) {
                   Ready to lead your army?
                 </div>
                 <p className="mt-3 max-w-2xl text-sm leading-7 text-[#d8ccb5] sm:text-base">
-                  Join thousands of players using Battle Assistant to build armies, run games, and track every campaign.
+                  Join players using Battle Assistant as a dedicated MESBG utility tool to build armies, run games,
+                  and keep play moving smoothly from setup to final result.
                 </p>
 
                 <div className="mt-6 flex flex-wrap justify-center gap-3">

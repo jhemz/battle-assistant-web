@@ -4,12 +4,13 @@ import { navigateTo, ROUTES, signOut } from './account/accountFlow'
 
 const navLinks = [
   { label: 'Features', href: '#features' },
-  { label: 'Showcase', href: '#showcase' },
   { label: 'Leaderboards', href: '#leaderboard' },
   { label: 'Support', href: '#support' },
 ]
 
 export default function SiteNav({ session }) {
+  const avatarUrl = session?.user?.user_metadata?.avatar_url || ''
+
   async function handleSignOut() {
     await signOut()
     navigateTo(ROUTES.HOME)
@@ -54,7 +55,16 @@ export default function SiteNav({ session }) {
                 onClick={() => navigateTo(ROUTES.ACCOUNT)}
                 className="inline-flex items-center gap-2 rounded-xl border border-[#a98547]/30 bg-black/15 px-3 py-2 text-sm text-[#efe3c4] transition hover:bg-black/25"
               >
-                <UserCircle2 size={16} className="text-[#d6b271]" />
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt=""
+                    className="h-5 w-5 rounded-full object-cover"
+                    draggable={false}
+                  />
+                ) : (
+                  <UserCircle2 size={16} className="text-[#d6b271]" />
+                )}
                 <span className="hidden sm:inline">Account</span>
               </button>
               <button

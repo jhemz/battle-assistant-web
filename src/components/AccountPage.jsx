@@ -269,6 +269,7 @@ export default function AccountPage({ session }) {
   const data = accountState.data
   const userStats = data?.userStats ?? {}
   const profile = data?.profile
+  const avatarUrl = profile?.avatar_url || session?.user?.user_metadata?.avatar_url || ''
   const displayName = profile?.display_name || profile?.username || session?.user?.email?.split('@')[0] || 'commander'
   const lastSync = data?.profile?.updated_at || data?.profile?.last_backup_at || data?.profile?.last_logged_in_at
   const collectionCounts = Object.fromEntries(
@@ -1020,7 +1021,12 @@ export default function AccountPage({ session }) {
                   aria-expanded={profileMenuOpen}
                 >
                   <span className="grid h-9 w-9 place-items-center rounded-full border border-[#af8e42] bg-[linear-gradient(180deg,#173428,#07110d)] sm:h-10 sm:w-10">
-                    <img src={appIcon} alt="" className="h-7 w-7 rounded-full object-cover sm:h-8 sm:w-8" draggable={false} />
+                    <img
+                      src={avatarUrl || appIcon}
+                      alt=""
+                      className="h-7 w-7 rounded-full object-cover sm:h-8 sm:w-8"
+                      draggable={false}
+                    />
                   </span>
                   <span className="hidden max-w-[140px] truncate sm:inline">{displayName}</span>
                   <ChevronDown size={16} />
@@ -1088,7 +1094,12 @@ export default function AccountPage({ session }) {
             <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,10,8,0.92)_0%,rgba(6,13,11,0.68)_44%,rgba(6,13,11,0.18)_100%)]" />
             <div className="relative grid gap-6 lg:grid-cols-[160px_minmax(0,1fr)_230px] lg:items-center">
               <div className="mx-auto grid h-24 w-24 place-items-center rounded-full border-2 border-[#af8e42] bg-[radial-gradient(circle,#163d2e,#06100c)] p-3 shadow-[0_0_0_8px_rgba(175,142,66,0.12)] sm:h-28 sm:w-28 lg:mx-0 lg:h-36 lg:w-36 lg:p-4">
-                <img src={appIcon} alt="" className="h-full w-full rounded-full object-cover" draggable={false} />
+                <img
+                  src={avatarUrl || appIcon}
+                  alt=""
+                  className="h-full w-full rounded-full object-cover"
+                  draggable={false}
+                />
               </div>
               <div>
                 <div className="text-sm text-[#ead89d] sm:text-base">Welcome back,</div>
