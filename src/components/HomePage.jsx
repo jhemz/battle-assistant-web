@@ -17,7 +17,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import appIcon from '../assets/appicon.png'
 import accountPerformanceIcon from '../assets/account-performance-icon.png'
 import accountTrackingBg from '../assets/account-tracking-bg.png'
@@ -38,6 +38,7 @@ import magicPowerRestoreWill from '../assets/magic-power-restore-will.png'
 import magicPowerSorcerousBlast from '../assets/magic-power-sorcerous-blast.png'
 import pdfRosterScreen from '../assets/pdf-roster-screen.jpg'
 import factionsRowIcon from '../assets/factions-row-icon.png'
+import footerCtaBg from '../assets/footer-cta-bg.png'
 import headerPlayBg from '../assets/header-play-bg.png'
 import heroBanner from '../assets/herBA.png'
 import magicRowIcon from '../assets/magic-row-icon.png'
@@ -83,18 +84,21 @@ const toolCards = [
 
 const journeySteps = [
   {
+    key: 'build',
     number: '1',
     title: 'Build Your Army',
     copy: 'Create or import models, choose wargear, and assemble a force that is ready for the table.',
     image: buildArmyStep,
   },
   {
+    key: 'play',
     number: '2',
     title: 'Play Your Game',
     copy: 'Use assisted tools or classic tracking to run battles smoothly without losing the feel of tabletop play.',
     image: playGameStep,
   },
   {
+    key: 'track',
     number: '3',
     title: 'Track Your Legacy',
     copy: 'See results, grow your heroes, and build a lasting record of every campaign and rivalry.',
@@ -141,21 +145,25 @@ const rulesEngineItems = [
 
 const creationCards = [
   {
+    key: 'models',
     title: 'Models',
     copy: 'Build a reusable model library so new armies are faster to assemble and easier to maintain.',
     image: modelsRowIcon,
   },
   {
+    key: 'factions',
     title: 'Factions & Armies',
     copy: 'Organise your collections into factions and battle-ready army lists without spreadsheet chaos.',
     image: factionsRowIcon,
   },
   {
+    key: 'wargear',
     title: 'Wargear & Weapons',
     copy: 'Configure weapons and wargear with modifiers, bonuses, and special rules that feed directly into play.',
     image: wargearRowIcon,
   },
   {
+    key: 'magic',
     title: 'Magic',
     copy: 'Use a fully customizable magic system with 10 core spells that plug straight into the rules engine.',
     image: magicRowIcon,
@@ -281,6 +289,129 @@ const weaponSlides = [
 const showcaseCarousels = {
   magic: magicPowerSlides,
   weapons: weaponSlides,
+}
+
+const creationFeatureMedia = {
+  models: [
+    {
+      title: 'Army Management',
+      mediaType: 'image',
+      media: armyManagementScreen,
+    },
+    {
+      title: 'Character Builder',
+      mediaType: 'video',
+      media: characterBuilderVideo,
+    },
+    {
+      title: 'Game Setup',
+      mediaType: 'video',
+      media: gameSetupVideo,
+    },
+  ],
+  factions: [
+    {
+      title: 'Army Management',
+      mediaType: 'image',
+      media: armyManagementScreen,
+    },
+    {
+      title: 'Two-Device Play',
+      mediaType: 'image',
+      media: connectedGamesScreen,
+    },
+    {
+      title: 'Printable PDF Rosters',
+      mediaType: 'image',
+      media: pdfRosterScreen,
+    },
+  ],
+  wargear: [
+    {
+      title: 'Sword',
+      mediaType: 'image',
+      media: weaponSword,
+    },
+    {
+      title: 'Hammer',
+      mediaType: 'image',
+      media: weaponHammer,
+    },
+    {
+      title: 'Crossbow',
+      mediaType: 'image',
+      media: weaponCrossbow,
+    },
+    {
+      title: 'Staff',
+      mediaType: 'image',
+      media: weaponStaff,
+    },
+    {
+      title: 'Heavy Armour',
+      mediaType: 'image',
+      media: wargearHeavyArmour,
+    },
+  ],
+  magic: magicPowerSlides.map((slide) => ({
+    title: slide.title,
+    mediaType: 'image',
+    media: slide.image,
+  })),
+}
+
+const journeyFeatureMedia = {
+  build: [
+    {
+      title: 'Army Management',
+      mediaType: 'image',
+      media: armyManagementScreen,
+    },
+    {
+      title: 'Character Builder',
+      mediaType: 'video',
+      media: characterBuilderVideo,
+    },
+    {
+      title: 'Printable PDF Rosters',
+      mediaType: 'image',
+      media: pdfRosterScreen,
+    },
+  ],
+  play: [
+    {
+      title: 'Combat Interface',
+      mediaType: 'video',
+      media: combatInterfaceVideo,
+    },
+    {
+      title: 'Game Setup',
+      mediaType: 'video',
+      media: gameSetupVideo,
+    },
+    {
+      title: 'Two-Device Play',
+      mediaType: 'image',
+      media: connectedGamesScreen,
+    },
+  ],
+  track: [
+    {
+      title: 'Character Lifetime Stats',
+      mediaType: 'image',
+      media: lifetimeStatsBg,
+    },
+    {
+      title: 'Account Performance Tracking',
+      mediaType: 'image',
+      media: accountTrackingBg,
+    },
+    {
+      title: 'Leaderboard Access',
+      mediaType: 'image',
+      media: leaderboardAccessBg,
+    },
+  ],
 }
 
 const trustItems = [
@@ -418,6 +549,23 @@ export default function HomePage({ session }) {
     magic: 0,
     weapons: 0,
   })
+  const [activeCreationFeature, setActiveCreationFeature] = useState(creationCards[0].key)
+  const journeyRailRef = useRef(null)
+  const creationRailRef = useRef(null)
+  const journeyRailDragRef = useRef({
+    isPointerDown: false,
+    isDragging: false,
+    startX: 0,
+    scrollLeft: 0,
+    pointerId: null,
+  })
+  const creationRailDragRef = useRef({
+    isPointerDown: false,
+    isDragging: false,
+    startX: 0,
+    scrollLeft: 0,
+    pointerId: null,
+  })
 
   useEffect(() => {
     const intervalId = window.setInterval(() => {
@@ -513,6 +661,117 @@ export default function HomePage({ session }) {
     }))
   }
 
+  function handleCreationRailPointerDown(event) {
+    const rail = creationRailRef.current
+    if (!rail) {
+      return
+    }
+
+    event.preventDefault()
+
+    creationRailDragRef.current = {
+      isPointerDown: true,
+      isDragging: false,
+      startX: event.clientX,
+      scrollLeft: rail.scrollLeft,
+      pointerId: event.pointerId,
+    }
+
+    rail.setPointerCapture(event.pointerId)
+  }
+
+  function handleCreationRailPointerMove(event) {
+    const rail = creationRailRef.current
+    const dragState = creationRailDragRef.current
+
+    if (!rail || !dragState.isPointerDown) {
+      return
+    }
+
+    const deltaX = event.clientX - dragState.startX
+
+    if (Math.abs(deltaX) > 4) {
+      dragState.isDragging = true
+    }
+
+    rail.scrollLeft = dragState.scrollLeft - deltaX
+  }
+
+  function handleCreationRailPointerUp(event) {
+    const rail = creationRailRef.current
+    const dragState = creationRailDragRef.current
+
+    if (rail && dragState.pointerId !== null) {
+      rail.releasePointerCapture(dragState.pointerId)
+    }
+
+    creationRailDragRef.current = {
+      isPointerDown: false,
+      isDragging: false,
+      startX: 0,
+      scrollLeft: 0,
+      pointerId: null,
+    }
+  }
+
+  function handleJourneyRailPointerDown(event) {
+    const rail = journeyRailRef.current
+    if (!rail) {
+      return
+    }
+
+    event.preventDefault()
+
+    journeyRailDragRef.current = {
+      isPointerDown: true,
+      isDragging: false,
+      startX: event.clientX,
+      scrollLeft: rail.scrollLeft,
+      pointerId: event.pointerId,
+    }
+
+    rail.setPointerCapture(event.pointerId)
+  }
+
+  function handleJourneyRailPointerMove(event) {
+    const rail = journeyRailRef.current
+    const dragState = journeyRailDragRef.current
+
+    if (!rail || !dragState.isPointerDown) {
+      return
+    }
+
+    const deltaX = event.clientX - dragState.startX
+
+    if (Math.abs(deltaX) > 4) {
+      dragState.isDragging = true
+    }
+
+    rail.scrollLeft = dragState.scrollLeft - deltaX
+  }
+
+  function handleJourneyRailPointerUp() {
+    const rail = journeyRailRef.current
+    const dragState = journeyRailDragRef.current
+
+    if (rail && dragState.pointerId !== null) {
+      rail.releasePointerCapture(dragState.pointerId)
+    }
+
+    journeyRailDragRef.current = {
+      isPointerDown: false,
+      isDragging: false,
+      startX: 0,
+      scrollLeft: 0,
+      pointerId: null,
+    }
+  }
+
+  const activeCreationCard = creationCards.find((card) => card.key === activeCreationFeature) || creationCards[0]
+  const activeCreationMedia = creationFeatureMedia[activeCreationFeature] || []
+  const playJourneyStep = journeySteps.find((step) => step.key === 'play') || journeySteps[1]
+  const playJourneyMedia = journeyFeatureMedia.play || []
+
   return (
     <div className="min-h-screen bg-[#07100f] text-[#f2ead8]">
       <SiteNav session={session} />
@@ -569,11 +828,11 @@ export default function HomePage({ session }) {
                   Create your account
                 </button>
                 <a
-                  href="#showcase"
+                  href="#features"
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#bf9b59]/45 bg-black/18 px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.12em] text-[#eddcb4] backdrop-blur-sm transition hover:bg-black/28"
                 >
                   <PlayCircle size={16} />
-                  See it in action
+                  Explore features
                 </a>
               </div>
             </div>
@@ -640,7 +899,7 @@ export default function HomePage({ session }) {
                     </div>
                   )}
 
-                  <article className="relative aspect-[0.95] overflow-hidden rounded-[1.8rem] border border-[#775a31] bg-[linear-gradient(180deg,rgba(10,17,17,0.98),rgba(6,11,12,0.98))] shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)]">
+                  <article className="relative block aspect-[0.95] w-full overflow-hidden rounded-[1.8rem] border border-[#775a31] text-left shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)]">
                     <img
                       src={step.image}
                       alt=""
@@ -668,6 +927,64 @@ export default function HomePage({ session }) {
                   </article>
                 </div>
               ))}
+            </div>
+
+            <div className="mt-8">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <div className="font-serif text-3xl uppercase tracking-[0.05em] text-[#e7c07b]">
+                    {playJourneyStep.title}
+                  </div>
+                  <p className="mt-2 max-w-2xl text-sm leading-7 text-[#c9bfac]">
+                    Drag through the live gameplay screens and supporting tools for this part of the journey.
+                  </p>
+                </div>
+                <div className="text-xs uppercase tracking-[0.22em] text-[#a98853]">
+                  Drag left or right
+                </div>
+              </div>
+
+              <div
+                ref={journeyRailRef}
+                onPointerDown={handleJourneyRailPointerDown}
+                onPointerMove={handleJourneyRailPointerMove}
+                onPointerUp={handleJourneyRailPointerUp}
+                onPointerCancel={handleJourneyRailPointerUp}
+                className="mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4 pr-4 select-none scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [touch-action:pan-y] [&::-webkit-scrollbar]:hidden"
+              >
+                {playJourneyMedia.map((item) => (
+                  <div
+                    key={`play-${item.title}`}
+                    className="w-[85vw] max-w-[28rem] min-w-[20rem] snap-start shrink-0 select-none sm:w-[28rem]"
+                  >
+                    <div className="px-2 pb-4 pt-1 text-center">
+                      <div className="font-serif text-2xl uppercase tracking-[0.05em] text-[#e7c07b]">
+                        {item.title}
+                      </div>
+                    </div>
+
+                    <div className="overflow-hidden rounded-[1.3rem] bg-transparent">
+                      {item.mediaType === 'video' ? (
+                        <video
+                          src={item.media}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="pointer-events-none max-h-[34rem] w-full object-contain"
+                        />
+                      ) : (
+                        <img
+                          src={item.media}
+                          alt={item.title}
+                          className="pointer-events-none max-h-[34rem] w-full object-contain"
+                          draggable={false}
+                        />
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -806,9 +1123,15 @@ export default function HomePage({ session }) {
 
             <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
               {creationCards.map((card) => (
-                <div
+                <button
                   key={card.title}
-                  className="rounded-[1.35rem] border border-[#755830] bg-[linear-gradient(180deg,rgba(14,22,22,0.98),rgba(9,15,15,0.98))] px-5 py-6 text-center"
+                  type="button"
+                  onClick={() => setActiveCreationFeature(card.key)}
+                  className={`rounded-[1.35rem] border px-5 py-6 text-center transition ${
+                    activeCreationFeature === card.key
+                      ? 'border-[#c79b4e] bg-[linear-gradient(180deg,rgba(18,28,27,0.98),rgba(10,17,17,0.98))] shadow-[0_20px_50px_-28px_rgba(199,155,78,0.45)]'
+                      : 'border-[#755830] bg-[linear-gradient(180deg,rgba(14,22,22,0.98),rgba(9,15,15,0.98))] hover:border-[#94703b] hover:bg-[linear-gradient(180deg,rgba(16,25,24,0.98),rgba(10,17,17,0.98))]'
+                  }`}
                 >
                   <img
                     src={card.image}
@@ -818,112 +1141,66 @@ export default function HomePage({ session }) {
                   />
                   <div className="mt-4 font-serif text-2xl uppercase tracking-[0.06em] text-[#e7c07b]">{card.title}</div>
                   <p className="mt-2 text-sm leading-7 text-[#cbc2b1]">{card.copy}</p>
-                </div>
+                </button>
               ))}
             </div>
-          </div>
-        </section>
 
-        <section id="showcase" className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <div className="rounded-[2rem] border border-[#6c5330] bg-[linear-gradient(180deg,rgba(9,17,17,0.98),rgba(6,12,13,0.98))] p-6 shadow-[0_28px_70px_-45px_rgba(0,0,0,0.9)] sm:p-8">
-            <div className="text-center">
-              <div className="text-sm uppercase tracking-[0.3em] text-[#c8a15b]">See It In Action</div>
-              <p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#c9bfac]">
-                Explore the real screens behind the workflow, from building your roster to running a game and managing advanced rules systems.
-              </p>
-            </div>
+            <div className="mt-8">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <div className="font-serif text-3xl uppercase tracking-[0.05em] text-[#e7c07b]">
+                    {activeCreationCard.title}
+                  </div>
+                  <p className="mt-2 max-w-2xl text-sm leading-7 text-[#c9bfac]">
+                    Drag across the gallery to explore the screens and tools behind this part of the product.
+                  </p>
+                </div>
+                <div className="text-xs uppercase tracking-[0.22em] text-[#a98853]">
+                  Drag left or right
+                </div>
+              </div>
 
-            <div className="mt-8 grid gap-8 lg:grid-cols-2 xl:grid-cols-3">
-              {showcaseCards.map((card) => (
-                (() => {
-                  const slides = card.carouselKey ? showcaseCarousels[card.carouselKey] : null
-                  const activeSlideIndex = card.carouselKey ? activeCarouselSlides[card.carouselKey] ?? 0 : 0
-                  const activeSlide = slides ? slides[activeSlideIndex] : null
-
-                  return (
-                    <div
-                      key={card.title}
-                      className="rounded-[1.6rem] border border-[#755830] bg-[linear-gradient(180deg,rgba(16,24,23,0.98),rgba(9,15,15,0.98))] p-4 shadow-[0_22px_45px_-32px_rgba(0,0,0,0.85)] sm:p-5"
-                    >
-                      <div className="px-2 pb-5 pt-2">
-                        <div className="font-serif text-3xl uppercase tracking-[0.05em] text-[#e7c07b]">{card.title}</div>
-                        <p className="mt-3 max-w-2xl text-sm leading-7 text-[#c9bfac]">{card.copy}</p>
-                      </div>
-                      <div className="overflow-hidden rounded-[1.35rem] border border-[#7b5f35] bg-[#0a1111]">
-                        {card.mediaType === 'carousel' && activeSlide ? (
-                          <div className="relative">
-                            <img
-                              src={activeSlide.image}
-                              alt={`${activeSlide.title} screen`}
-                              className="w-full object-cover object-top"
-                              draggable={false}
-                            />
-                            <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-between px-3">
-                              <button
-                                type="button"
-                                onClick={() => showPreviousCarouselSlide(card.carouselKey)}
-                                aria-label={`Show previous ${card.title.toLowerCase()}`}
-                                className="grid h-11 w-11 place-items-center rounded-full border border-[#8d6836] bg-black/56 text-[#efd39a] backdrop-blur-sm transition hover:bg-black/72"
-                              >
-                                <ChevronLeft size={20} />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => showNextCarouselSlide(card.carouselKey)}
-                                aria-label={`Show next ${card.title.toLowerCase()}`}
-                                className="grid h-11 w-11 place-items-center rounded-full border border-[#8d6836] bg-black/56 text-[#efd39a] backdrop-blur-sm transition hover:bg-black/72"
-                              >
-                                <ChevronRight size={20} />
-                              </button>
-                            </div>
-                            <div className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,rgba(4,7,8,0),rgba(4,7,8,0.88))] px-4 pb-4 pt-10">
-                              <div className="mt-3 flex justify-center gap-2">
-                                {slides.map((slide, index) => (
-                                  <button
-                                    key={slide.title}
-                                    type="button"
-                                    onClick={() => setCarouselSlide(card.carouselKey, index)}
-                                    aria-label={`Show ${slide.title}`}
-                                    className={`h-2.5 w-2.5 rounded-full transition ${
-                                      index === activeSlideIndex ? 'bg-[#e0b96f]' : 'bg-[#e0b96f]/35'
-                                    }`}
-                                  />
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-                        ) : card.mediaType === 'video' ? (
-                          <video
-                            src={card.media}
-                            className="w-full object-cover object-top"
-                            autoPlay
-                            loop
-                            muted
-                            playsInline
-                            preload="metadata"
-                          />
-                        ) : (
-                          <img
-                            src={card.media}
-                            alt={`${card.title} screenshot`}
-                            className="w-full object-cover object-top"
-                            draggable={false}
-                          />
-                        )}
+              <div
+                ref={creationRailRef}
+                onPointerDown={handleCreationRailPointerDown}
+                onPointerMove={handleCreationRailPointerMove}
+                onPointerUp={handleCreationRailPointerUp}
+                onPointerCancel={handleCreationRailPointerUp}
+                className="mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4 pr-4 select-none scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [touch-action:pan-y] [&::-webkit-scrollbar]:hidden"
+              >
+                {activeCreationMedia.map((item) => (
+                  <div
+                    key={`${activeCreationFeature}-${item.title}`}
+                    className="w-[85vw] max-w-[28rem] min-w-[20rem] snap-start shrink-0 select-none sm:w-[28rem]"
+                  >
+                    <div className="px-2 pb-4 pt-1 text-center">
+                      <div className="font-serif text-2xl uppercase tracking-[0.05em] text-[#e7c07b]">
+                        {item.title}
                       </div>
                     </div>
-                  )
-                })()
-              ))}
-            </div>
 
-            <div className="mt-7 flex justify-center gap-3 text-[#d7b16c]">
-              {showcaseCards.map((card, index) => (
-                <span
-                  key={card.title}
-                  className={`h-2.5 w-2.5 rounded-full ${index === 0 ? 'bg-[#d7b16c]' : 'bg-[#d7b16c]/45'}`}
-                />
-              ))}
+                    <div className="overflow-hidden rounded-[1.3rem] bg-transparent">
+                      {item.mediaType === 'video' ? (
+                        <video
+                          src={item.media}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="pointer-events-none max-h-[34rem] w-full object-contain"
+                        />
+                      ) : (
+                        <img
+                          src={item.media}
+                          alt={item.title}
+                          className="pointer-events-none max-h-[34rem] w-full object-contain"
+                          draggable={false}
+                        />
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -1067,37 +1344,6 @@ export default function HomePage({ session }) {
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-6 rounded-[1.8rem] border border-[#6f5330] bg-[linear-gradient(180deg,rgba(10,17,17,0.98),rgba(8,14,14,0.98))] p-6 shadow-[0_24px_60px_-38px_rgba(0,0,0,0.85)] md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center gap-4">
-              <img src={appIcon} alt="Battle Assistant app icon" className="h-20 w-20 rounded-full border border-[#b9914e]/40 shadow-[0_12px_36px_-20px_rgba(0,0,0,0.9)]" />
-              <div>
-                <div className="font-serif text-3xl uppercase tracking-[0.05em] text-[#e6be77]">Ready to lead your forces?</div>
-                <p className="mt-2 max-w-2xl text-sm leading-7 text-[#cdc3b2]">
-                  Join Battle Assistant on the web for account access, synced tools, and a sharper command center for
-                  your next game night.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => navigateTo(ROUTES.LOGIN)}
-                className="rounded-xl bg-[linear-gradient(180deg,#e2bd74,#b98739)] px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#181109] transition hover:brightness-105"
-              >
-                Sign up free
-              </button>
-              <a
-                href="#features"
-                className="rounded-xl border border-[#b9914e]/40 bg-black/18 px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#ecdab3] transition hover:bg-black/28"
-              >
-                Learn more
-              </a>
-            </div>
-          </div>
-        </section>
-
         <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           <div className="grid gap-4 rounded-[1.6rem] border border-[#61492b] bg-[linear-gradient(180deg,rgba(8,14,15,0.98),rgba(6,11,12,0.98))] p-5 sm:grid-cols-2 xl:grid-cols-4">
             {trustItems.map((item) => {
@@ -1117,8 +1363,48 @@ export default function HomePage({ session }) {
           </div>
         </section>
 
-        <footer id="support" className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-5 border-t border-[#3e3120] py-6 lg:flex-row lg:items-center lg:justify-between">
+        <footer id="support" className="mx-auto max-w-7xl px-4 pt-2 sm:px-6 lg:px-8">
+          <div className="overflow-hidden bg-[linear-gradient(180deg,rgba(8,14,15,0.98),rgba(6,11,12,0.98))]">
+            <div className="relative overflow-hidden border-b border-[#4b3923]">
+              <img
+                src={footerCtaBg}
+                alt=""
+                aria-hidden
+                className="absolute inset-0 h-full w-full object-cover"
+                draggable={false}
+              />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,12,12,0.58),rgba(8,12,12,0.34),rgba(8,12,12,0.72))]" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_28%,rgba(225,185,106,0.22),transparent_16%),linear-gradient(90deg,rgba(6,10,10,0.76),rgba(6,10,10,0.16),rgba(6,10,10,0.76))]" />
+
+              <div className="relative flex flex-col items-center px-6 py-10 text-center sm:px-8">
+                <div className="font-serif text-3xl uppercase tracking-[0.05em] text-[#f1dfb8] sm:text-4xl">
+                  Ready to lead your army?
+                </div>
+                <p className="mt-3 max-w-2xl text-sm leading-7 text-[#d8ccb5] sm:text-base">
+                  Join thousands of players using Battle Assistant to build armies, run games, and track every campaign.
+                </p>
+
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => navigateTo(ROUTES.LOGIN)}
+                    className="rounded-xl bg-[linear-gradient(180deg,#e2bd74,#b98739)] px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#181109] transition hover:brightness-105"
+                  >
+                    Get started free
+                  </button>
+                  <a
+                    href="#features"
+                    className="rounded-xl border border-[#b9914e]/45 bg-black/18 px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#ecdab3] backdrop-blur-sm transition hover:bg-black/28"
+                  >
+                    Explore features
+                  </a>
+                </div>
+
+                <div className="mt-3 text-xs text-[#b9ab8f]">No credit card required.</div>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-5 px-6 py-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-4">
               <img src={appIcon} alt="Battle Assistant app icon" className="h-11 w-11 rounded-full border border-[#8c6d3c]/45" />
               <div>
@@ -1130,9 +1416,6 @@ export default function HomePage({ session }) {
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#c7bda9]">
               <a href="#features" className="transition hover:text-[#edd9ad]">
                 Features
-              </a>
-              <a href="#showcase" className="transition hover:text-[#edd9ad]">
-                Showcase
               </a>
               <button
                 type="button"
@@ -1151,6 +1434,7 @@ export default function HomePage({ session }) {
             </div>
 
             <div className="text-sm text-[#998d78]">© 2026 Battle Assistant. All rights reserved.</div>
+            </div>
           </div>
         </footer>
       </main>
