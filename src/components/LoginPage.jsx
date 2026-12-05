@@ -193,7 +193,7 @@ export default function LoginPage({ session }) {
 
         <h2 className="mt-6 text-3xl font-semibold tracking-tight text-[#18140d]">Signed in as {session.user.email}</h2>
         <p className="mt-3 text-sm leading-7 text-[#655a3c]">
-          If you have the mobile app open too, both experiences can use the same Supabase account. You can head back to the site home from here.
+          If you have the mobile app open too, the app and this site use the same account. You can head back to the site home from here.
         </p>
 
         <div className="mt-6">
@@ -221,7 +221,7 @@ export default function LoginPage({ session }) {
       intro={
         mode === 'login'
           ? 'Use the same email address and password you use in the BattleAssistant mobile app.'
-          : 'Create a BattleAssistant account for the app and website using the same Supabase user system.'
+          : 'Create one Battle Assistant account for the app and this website.'
       }
       icon={<KeyRound size={14} />}
       session={session}
@@ -236,7 +236,7 @@ export default function LoginPage({ session }) {
           </div>
           <p className="text-sm text-[#655a3c]">
             {mode === 'login'
-              ? 'Supabase email and password sign-in.'
+              ? 'Sign in with your Battle Assistant account.'
               : 'This uses the same account system as the mobile app.'}
           </p>
         </div>
@@ -267,7 +267,7 @@ export default function LoginPage({ session }) {
             setMode('create')
             setMessage({
               kind: 'note',
-              text: 'Create an account, then confirm your email if Supabase requires it.',
+              text: 'Create an account, then confirm your email from the link we send you.',
             })
           }}
           className={cx(

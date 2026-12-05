@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+/* The two typefaces the app uses: the display face for names and titles, a plain one for everything else. */
+@font-face {
+  font-family: "Ringbearer";
+  src: url("/fonts/Ringbearer.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("/fonts/OpenSans-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@theme {
+  /* Note: the display face has letters and numbers only, so titles set in it carry no punctuation. */
+  --font-display: "Ringbearer", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-body: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
 :root {
   --ba-ink: #19140d;
   --ba-ink-soft: #54472b;
