@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, Eye, EyeOff, KeyRound, Mail, UserCircle2 } from 'lucide-react'
 import AccountShell from './account/AccountShell'
 import {
+  completeOAuthSignInFromUrl,
   loginWithPassword,
   navigateTo,
   ROUTES,
@@ -32,6 +33,47 @@ export default function LoginPage({ session }) {
       navigateTo(ROUTES.ACCOUNT)
     }
   }, [session])
+
+  useEffect(() => {
+    let isMounted = true
+
+    async function finishSocialSignIn() {
+      const hasAuthParams =
+        window.location.search.includes('code=') ||
+        window.location.search.includes('error=') ||
+        window.location.hash.includes('access_token=') ||
+        window.location.hash.includes('error=')
+
+      if (!hasAuthParams) return
+
+      setIsBusy(true)
+      setMessage({ kind: 'loading', text: 'Finishing secure sign-in...' })
+
+      const { data, error } = await completeOAuthSignInFromUrl()
+
+      if (!isMounted) return
+
+      setIsBusy(false)
+
+      if (error) {
+        setMessage({
+          kind: 'error',
+          text: error.message || 'Social sign-in failed. Please try again.',
+        })
+        return
+      }
+
+      if (data?.session) {
+        navigateTo(ROUTES.ACCOUNT)
+      }
+    }
+
+    finishSocialSignIn()
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
 
   async function handleSubmit(event) {
     event.preventDefault()

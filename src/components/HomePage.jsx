@@ -1393,8 +1393,14 @@ export default function HomePage({ session }) {
                 onClick={() => navigateTo(ROUTES.PASSWORD_RESET)}
                 className="text-left transition hover:text-[#edd9ad]"
               >
-                Support
+                Reset password
               </button>
+              <a href="/support" className="transition hover:text-[#edd9ad]">
+                Support
+              </a>
+              <a href="/privacy" className="transition hover:text-[#edd9ad]">
+                Privacy
+              </a>
             </div>
 
             <div className="text-sm text-[#998d78]">© 2026 Battle Assistant. All rights reserved.</div>

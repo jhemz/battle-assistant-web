@@ -1,5 +1,6 @@
-import { LogIn, LogOut, UserCircle2 } from 'lucide-react'
+import { LogIn, LogOut } from 'lucide-react'
 import appIcon from '../assets/appicon.png'
+import UserAvatar from './account/UserAvatar'
 import { navigateTo, ROUTES, signOut } from './account/accountFlow'
 
 const navLinks = [
@@ -9,8 +10,6 @@ const navLinks = [
 ]
 
 export default function SiteNav({ session }) {
-  const avatarUrl = session?.user?.user_metadata?.avatar_url || ''
-
   async function handleSignOut() {
     await signOut()
     navigateTo(ROUTES.HOME)
@@ -55,16 +54,14 @@ export default function SiteNav({ session }) {
                 onClick={() => navigateTo(ROUTES.ACCOUNT)}
                 className="inline-flex items-center gap-2 rounded-xl border border-[#a98547]/30 bg-black/15 px-3 py-2 text-sm text-[#efe3c4] transition hover:bg-black/25"
               >
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt=""
-                    className="h-5 w-5 rounded-full object-cover"
+                <span className="block h-4 w-4 overflow-hidden rounded-full border border-[#b48d4d]/45">
+                  <UserAvatar
+                    userId={session.user.id}
+                    fallbackSrc={appIcon}
+                    className="h-full w-full object-cover"
                     draggable={false}
                   />
-                ) : (
-                  <UserCircle2 size={16} className="text-[#d6b271]" />
-                )}
+                </span>
                 <span className="hidden sm:inline">Account</span>
               </button>
               <button

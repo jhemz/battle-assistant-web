@@ -1,0 +1,55 @@
+/* Shared look for the plain pages (privacy, support). Kept apart from the app so they load without it. */
+:root {
+  --ink: #19140d;
+  --ink-soft: #54472b;
+  --forest: #0a140f;
+  --gold: #c5a25b;
+  --gold-bright: #ead296;
+  --parchment: #f4ecda;
+  --line: #d9cba9;
+}
+* { box-sizing: border-box; }
+html { background: var(--forest); }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, "Iowan Old Style", Georgia, serif;
+  font-size: 18px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+header.site {
+  padding: 22px 20px;
+  border-bottom: 1px solid rgba(197, 162, 91, 0.25);
+}
+header.site a {
+  color: var(--gold-bright);
+  text-decoration: none;
+  font-size: 22px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+header.site .inner, main, footer.site { max-width: 760px; margin: 0 auto; }
+main {
+  background: var(--parchment);
+  margin: 28px auto;
+  padding: 36px 40px 44px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+h1 { font-size: 34px; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 22px; margin: 34px 0 8px; padding-top: 22px; border-top: 1px solid var(--line); }
+h3 { font-size: 18px; margin: 20px 0 4px; }
+p, ul { margin: 0 0 14px; }
+ul { padding-left: 22px; }
+li { margin-bottom: 6px; }
+a { color: #7b180f; }
+.updated { color: var(--ink-soft); font-size: 16px; margin-bottom: 22px; }
+.note { background: #efe3c6; border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
+footer.site { padding: 0 20px 40px; color: #998d78; font-size: 15px; }
+footer.site a { color: #c7bda9; margin-right: 18px; }
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  main { margin: 16px 12px; padding: 24px 20px 30px; }
+  h1 { font-size: 28px; }
+}

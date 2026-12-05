@@ -35,6 +35,7 @@ import appStoreBadge from '../assets/download-on-the-app-store.svg'
 import CharacterDetailModal from './CharacterDetailModal'
 import CharacterTable from './CharacterTable'
 import AccountShell from './account/AccountShell'
+import UserAvatar from './account/UserAvatar'
 import { navigateTo, ROUTES, signOut } from './account/accountFlow'
 import { useAccountData } from '../hooks/useAccountData'
 import { resolveEntityImageSources } from '../utils/supabaseCharacters'
@@ -269,7 +270,6 @@ export default function AccountPage({ session }) {
   const data = accountState.data
   const userStats = data?.userStats ?? {}
   const profile = data?.profile
-  const avatarUrl = profile?.avatar_url || session?.user?.user_metadata?.avatar_url || ''
   const displayName = profile?.display_name || profile?.username || session?.user?.email?.split('@')[0] || 'commander'
   const lastSync = data?.profile?.updated_at || data?.profile?.last_backup_at || data?.profile?.last_logged_in_at
   const collectionCounts = Object.fromEntries(
@@ -296,41 +296,34 @@ export default function AccountPage({ session }) {
   }
 
   function renderCharacterPage(title = 'Base Models') {
-    const detailCharacter = selectedCharacter || accountState.characters[0] || null
+    if (selectedCharacter) {
+      return (
+        <CharacterDetailModal
+          character={selectedCharacter}
+          imageUrls={accountState.imageUrls}
+          onBack={() => setSelectedCharacter(null)}
+        />
+      )
+    }
 
     return (
       <div className="space-y-5">
-        <DashboardPanel className="p-5">
-          <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#ddc47f]">{title}</div>
-          <p className="mt-2 text-sm text-[#cfc4a5]">
-            Browse your base models, then drill into one to inspect stats, powers, wargear, army usage, and game history.
-          </p>
-        </DashboardPanel>
-
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,0.95fr)_minmax(380px,0.85fr)] xl:items-stretch">
-          <div className={selectedCharacter ? 'hidden xl:block' : ''}>
-            <CharacterTable
-              characters={accountState.characters}
-              imageUrls={accountState.imageUrls}
-              onCharacterSelect={setSelectedCharacter}
-              selectedCharacterId={detailCharacter?.id ?? null}
-              fillHeight
-            />
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-[0.24em] text-[#ddc47f]">{title}</div>
+            <p className="mt-2 max-w-2xl text-sm text-[#cfc4a5]">
+              Choose a base model to open the full profile view.
+            </p>
           </div>
+        </div>
 
-          <div className={selectedCharacter ? 'block' : 'hidden xl:block'}>
-            {detailCharacter ? (
-              <CharacterDetailModal
-                character={detailCharacter}
-                imageUrls={accountState.imageUrls}
-                onBack={() => setSelectedCharacter(null)}
-              />
-            ) : (
-              <EmptyPanel title="Base Model Detail">
-                Select a character to inspect its full profile.
-              </EmptyPanel>
-            )}
-          </div>
+        <div className="mx-auto w-full max-w-5xl">
+          <CharacterTable
+            characters={accountState.characters}
+            imageUrls={accountState.imageUrls}
+            onCharacterSelect={setSelectedCharacter}
+            selectedCharacterId={null}
+          />
         </div>
       </div>
     )
@@ -1021,9 +1014,9 @@ export default function AccountPage({ session }) {
                   aria-expanded={profileMenuOpen}
                 >
                   <span className="grid h-9 w-9 place-items-center rounded-full border border-[#af8e42] bg-[linear-gradient(180deg,#173428,#07110d)] sm:h-10 sm:w-10">
-                    <img
-                      src={avatarUrl || appIcon}
-                      alt=""
+                    <UserAvatar
+                      userId={session.user.id}
+                      fallbackSrc={appIcon}
                       className="h-7 w-7 rounded-full object-cover sm:h-8 sm:w-8"
                       draggable={false}
                     />
@@ -1094,9 +1087,10 @@ export default function AccountPage({ session }) {
             <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,10,8,0.92)_0%,rgba(6,13,11,0.68)_44%,rgba(6,13,11,0.18)_100%)]" />
             <div className="relative grid gap-6 lg:grid-cols-[160px_minmax(0,1fr)_230px] lg:items-center">
               <div className="mx-auto grid h-24 w-24 place-items-center rounded-full border-2 border-[#af8e42] bg-[radial-gradient(circle,#163d2e,#06100c)] p-3 shadow-[0_0_0_8px_rgba(175,142,66,0.12)] sm:h-28 sm:w-28 lg:mx-0 lg:h-36 lg:w-36 lg:p-4">
-                <img
-                  src={avatarUrl || appIcon}
-                  alt=""
+                <UserAvatar
+                  userId={session.user.id}
+                  alt={`${displayName} avatar`}
+                  fallbackSrc={appIcon}
                   className="h-full w-full rounded-full object-cover"
                   draggable={false}
                 />

@@ -2,6 +2,17 @@
   command = "npm run build"
   publish = "dist"
 
+# Plain pages that do not need the app. These must stay above the catch-all below.
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy.html"
+  status = 200
+
+[[redirects]]
+  from = "/support"
+  to = "/support.html"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

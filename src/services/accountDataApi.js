@@ -8,13 +8,22 @@ function requireSupabase() {
   return supabase
 }
 
+function formatSupabaseError(table, error) {
+  const code = error?.code ? ` [${error.code}]` : ''
+  const details = error?.details ? ` Details: ${error.details}` : ''
+  const hint = error?.hint ? ` Hint: ${error.hint}` : ''
+
+  return `${table} could not be loaded${code}: ${error?.message || 'Unknown Supabase error.'}${details}${hint}`
+}
+
 async function readTable(table, queryBuilder) {
   const client = requireSupabase()
   const query = queryBuilder(client.from(table))
   const { data, error } = await query
 
   if (error) {
-    throw new Error(`${table} could not be loaded: ${error.message}`)
+    console.error(`Supabase read failed for ${table}`, error)
+    throw new Error(formatSupabaseError(table, error))
   }
 
   return data ?? []
@@ -25,7 +34,8 @@ async function readMaybeSingle(table, queryBuilder) {
   const { data, error } = await queryBuilder(client.from(table)).maybeSingle()
 
   if (error) {
-    throw new Error(`${table} could not be loaded: ${error.message}`)
+    console.error(`Supabase read failed for ${table}`, error)
+    throw new Error(formatSupabaseError(table, error))
   }
 
   return data ?? null

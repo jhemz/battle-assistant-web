@@ -162,6 +162,7 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabasePublishableKey =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY
 const emailConfirmRedirectUrl = import.meta.env.VITE_SUPABASE_EMAIL_CONFIRM_REDIRECT_URL
+const oauthRedirectUrl = import.meta.env.VITE_SUPABASE_OAUTH_REDIRECT_URL
 
 export const supabase =
   supabaseUrl && supabasePublishableKey
@@ -198,6 +199,57 @@ export async function loginWithPassword(email, password) {
     email: email.trim(),
     password,
   })
+}
+
+function getOAuthRedirectUrl() {
+  if (oauthRedirectUrl) return oauthRedirectUrl
+  return `${window.location.origin}/account/login`
+}
+
+export async function loginWithOAuth(provider) {
+  if (!supabase) {
+    return { data: null, error: new Error('Supabase is not configured for this site yet.') }
+  }
+
+  return supabase.auth.signInWithOAuth({
+    provider,
+    options: {
+      redirectTo: getOAuthRedirectUrl(),
+    },
+  })
+}
+
+export async function completeOAuthSignInFromUrl() {
+  if (!supabase) {
+    return { data: null, error: new Error('Supabase is not configured for this site yet.') }
+  }
+
+  const auth = readAuthParams()
+
+  if (auth.error || auth.errorDescription) {
+    clearAuthParamsFromUrl(ROUTES.LOGIN)
+    return {
+      data: null,
+      error: new Error(auth.errorDescription || auth.error || 'Social sign-in failed. Please try again.'),
+    }
+  }
+
+  if (auth.code) {
+    const result = await supabase.auth.exchangeCodeForSession(auth.code)
+    clearAuthParamsFromUrl(ROUTES.LOGIN)
+    return result
+  }
+
+  if (auth.accessToken && auth.refreshToken) {
+    const result = await supabase.auth.setSession({
+      access_token: auth.accessToken,
+      refresh_token: auth.refreshToken,
+    })
+    clearAuthParamsFromUrl(ROUTES.LOGIN)
+    return result
+  }
+
+  return { data: null, error: null }
 }
 
 function getEmailConfirmationRedirectUrl() {
