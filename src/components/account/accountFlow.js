@@ -158,7 +158,20 @@ export function navigateTo(route) {
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+// Only the address of the Supabase project is wanted here, for example https://abc.supabase.co.
+// A value pasted with a path on the end (such as /rest/v1/) makes every sign-in fail with
+// "Invalid path specified in request URL", so anything after the host is dropped.
+function projectAddress(value) {
+  const text = (value || '').trim()
+  if (!text) return ''
+  try {
+    return new URL(text).origin
+  } catch {
+    return text.replace(/\/+$/, '')
+  }
+}
+
+const supabaseUrl = projectAddress(import.meta.env.VITE_SUPABASE_URL)
 const supabasePublishableKey =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY
 const emailConfirmRedirectUrl = import.meta.env.VITE_SUPABASE_EMAIL_CONFIRM_REDIRECT_URL
